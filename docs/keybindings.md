@@ -37,6 +37,7 @@ Anywhere:
 | Name | Default | What it does |
 |------|---------|--------------|
 | `quit` | `q` `Q` | Quit. Asks first if transfers are running |
+| `menu` | `F10` | Open the menus |
 | `help` | `?` | Open the help screen |
 | `connect` | `Ctrl+L` | Open the connection dialog |
 | `disconnect` | `Ctrl+X` | Disconnect without quitting |
@@ -159,6 +160,7 @@ The Log and Processes scroll keys (`j` `k`, `Up` `Down`, `PgUp`, `PgDn`) come fr
 | `U` / `D` | Upload or download whichever side has marked files, whatever panel has the focus |
 | `c` | Cancel a transfer: pick one from those running or queued, then confirm |
 | `q` / `Q` | Quit. Asks first if transfers are running |
+| `F10` | Open the menus |
 | `Ctrl+C` | Quit from anywhere, including dialogs. With transfers running it asks first, and pressed again it quits at once |
 
 ## File panels

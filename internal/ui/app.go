@@ -58,6 +58,7 @@ type App struct {
 	hostKey *hostKeyPromptMsg
 
 	lastClick rowClick
+	menu      menuState
 
 	cfg     config.Config
 	cfgPath string
@@ -331,7 +332,18 @@ func (a App) bottomPanelHeight(bottomH int) int {
 	return h
 }
 
+// Update closes an open menu as soon as something else needs the input, such as
+// a question that arrives from a transfer.
 func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	m, cmd := a.update(msg)
+	if next, ok := m.(App); ok && next.menu.open && !next.menuAvailable() {
+		next.menu = menuState{}
+		return next, cmd
+	}
+	return m, cmd
+}
+
+func (a App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 
 	a = a.drainProtoLog()
@@ -467,6 +479,13 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if len(a.conflicts) > 0 {
 			return a.answerConflict(msg), nil
+		}
+
+		if a.menu.open {
+			return a.handleMenuKey(msg)
+		}
+		if key.Matches(msg, keyMenu) && a.menuAvailable() {
+			return a.openMenu(0), nil
 		}
 
 		// A panel's own jump-to-path input, its new-directory input, its
@@ -820,6 +839,11 @@ func (a App) render() string {
 	// onto the real, already-rendered view instead of a blanked canvas: it's
 	// a small lookup, not a mode the panels need to disappear under, so the
 	// listing stays visible behind it even where the box overlaps it.
+	// Every state that draws another overlay also makes the menu unavailable.
+	if a.menu.open && a.menuAvailable() {
+		view, x := a.dropdownView()
+		return lipgloss.NewCompositor(lipgloss.NewLayer(base), lipgloss.NewLayer(view).X(x).Y(1).Z(1)).Render()
+	}
 	// The quit dialog takes the keys before the pending one does, so it is the
 	// one to draw.
 	if a.quit != nil {

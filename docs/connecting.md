@@ -19,7 +19,7 @@ Press `Ctrl+L`, or run `lazyftp` with no destination.
 
 Changing the host, the user or the protocol empties the Pass field, so a password you typed for one server is never sent to another.
 
-Once connected, the status line shows the protocol, user, host and state. The Remote panel opens in the directory the server puts you in, usually your home. If the server cannot say, it opens `/` and the Log explains why.
+Once connected, the status bar at the bottom shows the protocol, user and host. The Remote panel opens in the directory the server puts you in, usually your home. If the server cannot say, it opens `/` and the Log explains why.
 
 ## Connect from the command line
 
@@ -56,7 +56,7 @@ FTPS certificates are verified, so a server with a self-signed certificate is re
 
 ## Connect with plain FTP
 
-Plain FTP sends your user name, your password and every file unencrypted, so anyone on the network path can read them. The dialog starts on it, and any port other than 22 or 990 selects it. lazyftp warns about it in the dialog, in the status line while it connects, and in the Log.
+Plain FTP sends your user name, your password and every file unencrypted, so anyone on the network path can read them. The dialog starts on it, and any port other than 22 or 990 selects it. lazyftp warns about it in the dialog, in the status bar while it connects, and in the Log.
 
 Use it only when the server offers nothing else, as some older hosting plans and network devices do. On a network you trust, such as a home LAN, the risk is smaller. Prefer SFTP or FTPS whenever you can.
 

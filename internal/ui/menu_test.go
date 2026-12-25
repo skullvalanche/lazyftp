@@ -86,3 +86,134 @@ func TestNarrowPanelSwitch(t *testing.T) {
 		}
 	}
 }
+
+var (
+	f10     = tea.KeyPressMsg{Code: tea.KeyF10}
+	arrowDn = tea.KeyPressMsg{Code: tea.KeyDown}
+	arrowRt = tea.KeyPressMsg{Code: tea.KeyRight}
+)
+
+func typed(a App, k tea.KeyPressMsg) App {
+	a, _ = send(a, k)
+	return a
+}
+
+func TestF10OpensFirstMenu(t *testing.T) {
+	a := typed(mouseApp(120, 3), f10)
+	if !a.menu.open || a.menu.index != 0 {
+		t.Fatalf("%+v", a.menu)
+	}
+	locate(t, a, "Connect…")
+}
+
+func TestArrowsSkipDisabled(t *testing.T) {
+	a := typed(mouseApp(120, 3), f10)
+	a = typed(a, arrowDn) // over the disabled Disconnect, Favorites and Recent
+	if got := a.menus()[0].items[a.menu.item].label; got != "Quit" {
+		t.Fatal(got)
+	}
+	if a = typed(a, arrowRt); a.menu.index != 1 {
+		t.Fatalf("index %d", a.menu.index)
+	}
+}
+
+func TestEnterRunsAndCloses(t *testing.T) {
+	a := typed(typed(mouseApp(120, 3), f10), enter)
+	if a.menu.open || a.focus != focusConnectionBar {
+		t.Fatalf("open %v focus %v", a.menu.open, a.focus)
+	}
+}
+
+func TestEscCloses(t *testing.T) {
+	a := typed(typed(mouseApp(120, 3), f10), tea.KeyPressMsg{Code: tea.KeyEsc})
+	if a.menu.open {
+		t.Fatal("still open")
+	}
+}
+
+func TestOpenMenuSwallowsKeys(t *testing.T) {
+	a := typed(typed(mouseApp(120, 3), f10), tea.KeyPressMsg{Code: 'd', Text: "d"})
+	if a.local.deleting {
+		t.Fatal("d reached the panel")
+	}
+	a.quit = nil
+	if _, cmd := send(a, tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}); cmd == nil {
+		t.Fatal("ctrl+c did nothing")
+	}
+}
+
+func TestClickTitleOpensThenItemRuns(t *testing.T) {
+	a, _ := click(t, mouseApp(120, 3), "Selection")
+	a, _ = click(t, a, "Delete…")
+	if !a.local.deleting || a.menu.open {
+		t.Fatalf("deleting %v open %v", a.local.deleting, a.menu.open)
+	}
+}
+
+func TestClickOtherTitleSwitchesMenu(t *testing.T) {
+	a, _ := click(t, mouseApp(120, 3), "File")
+	a, _ = click(t, a, "View")
+	locate(t, a, "Show hidden files")
+}
+
+func TestClickOutsideCloses(t *testing.T) {
+	a := mouseApp(120, 3)
+	x, y := locate(t, a, "rfile01")
+	a, _ = click(t, a, "File")
+	a, _ = send(a, tea.MouseClickMsg{X: x, Y: y, Button: tea.MouseLeft})
+	if a.menu.open || a.focus != focusLocal || a.remote.list.Index() != 0 {
+		t.Fatalf("open %v focus %v row %d", a.menu.open, a.focus, a.remote.list.Index())
+	}
+}
+
+func TestClickDisabledItemKeepsMenuOpen(t *testing.T) {
+	a, _ := click(t, mouseApp(120, 3), "File")
+	a, _ = click(t, a, "Disconnect")
+	if !a.menu.open {
+		t.Fatal("closed")
+	}
+}
+
+func TestWheelIgnoredWhileMenuOpen(t *testing.T) {
+	a := mouseApp(120, 10)
+	x, y := locate(t, a, "rfile01")
+	a = wheel(typed(a, f10), x, y, tea.MouseWheelDown)
+	if a.remote.list.Index() != 0 {
+		t.Fatal("wheel scrolled under the menu")
+	}
+}
+
+func TestDialogClosesMenu(t *testing.T) {
+	reply := make(chan bool, 1)
+	a := typed(mouseApp(120, 3), f10)
+	a, _ = send(a, hostKeyPromptMsg{reply: reply})
+	if a.menu.open {
+		t.Fatal("menu stayed open over the host key question")
+	}
+	typed(a, tea.KeyPressMsg{Code: 'n', Text: "n"})
+	if <-reply {
+		t.Fatal("trusted")
+	}
+}
+
+func TestDisconnectedWhileMenuOpen(t *testing.T) {
+	a := mouseApp(120, 3)
+	a.connected = true
+	a, _ = click(t, a, "File")
+	a.connected = false
+	before := len(a.log.entries)
+	a, cmd := click(t, a, "Disconnect")
+	if cmd != nil || len(a.log.entries) != before {
+		t.Fatal("disconnect ran")
+	}
+}
+
+func TestDropdownsFitMinimumSize(t *testing.T) {
+	for i := range menuTitles {
+		a := mouseApp(60, 3)
+		a, _ = send(a, tea.WindowSizeMsg{Width: 60, Height: 20})
+		a = a.openMenu(i)
+		items := a.menus()[i].items
+		locate(t, a, items[len(items)-1].label)
+	}
+}

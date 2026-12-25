@@ -28,7 +28,7 @@ A theme has a `[dark]` table and a `[light]` table. lazyftp uses one or the othe
 | Token | What it colors |
 |-------|----------------|
 | `primary` | Default text |
-| `emphasis` | Footer key hints, the "connected" detail |
+| `emphasis` | Dialog key hints, the "connected" detail |
 | `muted` | Secondary text: dates, paths, placeholders |
 | `border` | Inactive borders and separators |
 | `accent` | Focus, cursor, active border |
@@ -36,7 +36,7 @@ A theme has a `[dark]` table and a `[light]` table. lazyftp uses one or the othe
 | `error` | Errors |
 | `directory` | Folder names |
 | `marked` | Marked files |
-| `bar_bg` | Status line and footer background |
+| `bar_bg` | Menu bar and status bar background |
 | `diff_only` | `--highlight-diff`: present on one side only |
 | `size_differs` | `--highlight-diff`: same name, different size |
 | `background` | See below |

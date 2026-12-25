@@ -8,7 +8,7 @@ This takes about five minutes. You need lazyftp installed (see [Getting started]
 
 1. Run `lazyftp`. The connection dialog opens.
 2. Pick the protocol with `←` and `→`, then fill in Host, User and Pass. Leave Port empty to use the protocol's default. Press `Enter`. You can also name the server on the command line, as in `lazyftp ana@nas.lan:22`. lazyftp then opens the dialog already filled in, or connects at once if a saved password or an SSH key is enough.
-3. When the status line shows the connection, the Local panel holds your files and the Remote panel holds the server's, starting in the directory the server puts you in.
+3. When the status bar shows the connection, the Local panel holds your files and the Remote panel holds the server's, starting in the directory the server puts you in.
 4. Move around with `j` and `k`. `l` or `Enter` opens a folder and `h` goes up. `Tab` switches between the Local and Remote panels.
 5. In the Local panel, put the cursor on a file and press `t`. The file is uploaded to the folder the Remote panel shows. To send several files together, press `Space` on each one first, then `t`.
 6. Watch the Processes panel at the bottom: each transfer has a row with its progress, speed and time left. The Log panel records the result, for example `Uploaded report.pdf: 45.2 MB in 3.2s`.

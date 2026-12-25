@@ -1,8 +1,12 @@
 package ui
 
 import (
+	"fmt"
+	"strings"
+
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 type menuItem struct {
@@ -105,4 +109,142 @@ func (a App) menus() []menu {
 			{label: "Keyboard shortcuts", keys: keyHelp, enabled: true, run: only(App.showHelp)},
 		}},
 	}
+}
+
+// menuState is which dropdown is open and the item under the cursor.
+type menuState struct {
+	open        bool
+	index, item int
+}
+
+// menuAvailable is false while something else is waiting for an answer.
+func (a App) menuAvailable() bool {
+	return !a.dialogOpen() && a.focus != focusConnectionBar && !a.tooSmall() &&
+		!a.local.prompting() && !a.remote.prompting()
+}
+
+func (a App) openMenu(i int) App {
+	a.menu = menuState{open: true, index: i, item: -1}
+	return a.stepMenuItem(1)
+}
+
+// stepMenuItem moves to the next enabled item in direction step, wrapping.
+func (a App) stepMenuItem(step int) App {
+	items := a.menus()[a.menu.index].items
+	at := a.menu.item
+	for range items {
+		at = (at + step + len(items)) % len(items)
+		if items[at].enabled {
+			a.menu.item = at
+			break
+		}
+	}
+	return a
+}
+
+func (a App) runMenuItem(i int) (App, tea.Cmd) {
+	items := a.menus()[a.menu.index].items
+	if i < 0 || i >= len(items) || !items[i].enabled {
+		return a, nil
+	}
+	a.menu = menuState{}
+	return items[i].run(a)
+}
+
+func (a App) handleMenuKey(msg tea.KeyPressMsg) (App, tea.Cmd) {
+	switch msg.String() {
+	case "up":
+		return a.stepMenuItem(-1), nil
+	case "down":
+		return a.stepMenuItem(1), nil
+	case "left":
+		return a.openMenu((a.menu.index - 1 + len(menuTitles)) % len(menuTitles)), nil
+	case "right":
+		return a.openMenu((a.menu.index + 1) % len(menuTitles)), nil
+	case "enter":
+		return a.runMenuItem(a.menu.item)
+	case "esc":
+		a.menu = menuState{}
+	}
+	if key.Matches(msg, keyMenu) {
+		a.menu = menuState{}
+	}
+	return a, nil
+}
+
+// menuTitleX is the column title i starts at on the menu bar.
+func menuTitleX(i int) int {
+	x := 1
+	for _, title := range menuTitles[:i] {
+		x += len(title) + 2
+	}
+	return x
+}
+
+// dropdownView is the open menu and the column its box starts at. Its top
+// border is on line 1, so item i is on line 2+i.
+func (a App) dropdownView() (view string, x int) {
+	items := a.menus()[a.menu.index].items
+
+	labelW, keyW := 0, 0
+	keys := make([]string, len(items))
+	for i, it := range items {
+		if bound := it.keys.Keys(); len(bound) > 0 {
+			keys[i] = bound[0]
+		}
+		labelW = max(labelW, lipgloss.Width(it.label))
+		keyW = max(keyW, lipgloss.Width(keys[i]))
+	}
+
+	rows := make([]string, len(items))
+	for i, it := range items {
+		mark := " "
+		if it.checked {
+			mark = "✓"
+		}
+		row := fmt.Sprintf(" %s %s%s  %s%s ", mark,
+			it.label, strings.Repeat(" ", labelW-lipgloss.Width(it.label)),
+			strings.Repeat(" ", keyW-lipgloss.Width(keys[i])), keys[i])
+		style := lipgloss.NewStyle().Foreground(colorPrimary)
+		switch {
+		case !it.enabled:
+			style = style.Foreground(colorMuted).Faint(true)
+		case i == a.menu.item:
+			style = style.Reverse(true)
+		}
+		rows[i] = style.Render(row)
+	}
+
+	view = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(colorAccent).
+		Render(strings.Join(rows, "\n"))
+	return view, max(0, min(menuTitleX(a.menu.index)-1, a.width-lipgloss.Width(view)))
+}
+
+// handleMenuClick takes the clicks that belong to the menus: on a title, or
+// anywhere while a dropdown is open.
+func (a App) handleMenuClick(m tea.Mouse) (App, tea.Cmd, bool) {
+	if !a.menuAvailable() {
+		return a, nil, false
+	}
+	if m.Y == 0 {
+		for i, title := range menuTitles {
+			if x := menuTitleX(i); m.X >= x-1 && m.X <= x+len(title) {
+				if a.menu.open && a.menu.index == i {
+					a.menu = menuState{}
+					return a, nil, true
+				}
+				return a.openMenu(i), nil, true
+			}
+		}
+	}
+	if !a.menu.open {
+		return a, nil, false
+	}
+	view, x := a.dropdownView()
+	if m.X >= x && m.X < x+lipgloss.Width(view) && m.Y >= 1 && m.Y < 1+lipgloss.Height(view) {
+		a, cmd := a.runMenuItem(m.Y - 2)
+		return a, cmd, true
+	}
+	a.menu = menuState{}
+	return a, nil, true
 }

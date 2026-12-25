@@ -213,7 +213,7 @@ var helpGroupTitles = []string{"Global", "File panels", "Log & Processes", "Conn
 func helpGroups() [][]key.Binding {
 	up, down, pageUp, pageDown := scrollKeys()
 	return [][]key.Binding{
-		{keyQuit, keyHelp, keyConnect, keyDisconnect, keySwitch, keySwitchZone, keyUpload, keyDownload, keyCancelTransfers},
+		{keyQuit, keyMenu, keyHelp, keyConnect, keyDisconnect, keySwitch, keySwitchZone, keyUpload, keyDownload, keyCancelTransfers},
 		{keyOpen, keyUp, keyMark, keyTransfer, keyRefresh, keySortNext, keySortFlip, keyJump, keyToggleHidden, keyMkdir, keyRename, keyDelete, keyChmod},
 		{up, down, pageUp, pageDown},
 		{keyNextField, keyPrevField, keyProtocol, keySubmit, keyFavorites, keyHistory, keySaveFavorite, keyCancelConnection},

@@ -65,6 +65,10 @@ func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 	if m.Button != tea.MouseLeft || a.dialogOpen() {
 		return a, nil
 	}
+	if next, cmd, handled := a.handleMenuClick(m); handled {
+		next.lastClick = rowClick{}
+		return next, cmd
+	}
 	// The connection dialog is a floating overlay: a click inside it picks the
 	// field under the pointer; the dialog itself keeps the focus anywhere else.
 	if a.focus == focusConnectionBar {
@@ -112,7 +116,7 @@ func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 
 // handleWheel scrolls the pane under the pointer, leaving the focus where it is.
 func (a App) handleWheel(msg tea.MouseWheelMsg) (tea.Model, tea.Cmd) {
-	if a.dialogOpen() || a.focus == focusConnectionBar || a.tooSmall() {
+	if a.dialogOpen() || a.focus == focusConnectionBar || a.tooSmall() || a.menu.open {
 		return a, nil
 	}
 	delta := 0

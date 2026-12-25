@@ -2,7 +2,6 @@ package ui
 
 import (
 	"fmt"
-	"strings"
 	"time"
 
 	"charm.land/bubbles/v2/key"
@@ -15,7 +14,21 @@ import (
 
 func (a App) menuBarView() string {
 	bar := lipgloss.NewStyle().Background(colorBarBg)
-	titles := bar.Foreground(colorPrimary).Render(" " + strings.Join(menuTitles, "  "))
+	style := bar.Foreground(colorPrimary)
+	if !a.menuAvailable() {
+		style = bar.Foreground(colorMuted)
+	}
+	titles := style.Render(" ")
+	for i, title := range menuTitles {
+		if i > 0 {
+			titles += style.Render("  ")
+		}
+		if a.menu.open && a.menu.index == i {
+			titles += style.Reverse(true).Render(title)
+		} else {
+			titles += style.Render(title)
+		}
+	}
 	identity := pill(colorAccent, "lazyftp") + pill(colorMuted, a.version)
 	return composeBar(colorBarBg, a.width, titles, identity)
 }

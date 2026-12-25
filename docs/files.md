@@ -18,6 +18,10 @@ To go straight to a path, press `:`, type it and press `Enter`. `Esc` cancels. A
 
 Pressing `Enter` on a file shows its exact size and full timestamp.
 
+## Menus
+
+Press `F10` or click a title on the top line. Arrows move, `Enter` runs the item and `Esc` closes. Each item shows its key, and items that cannot do anything right now are greyed out. In a window narrower than 80 columns, View also switches between the Local and Remote panels.
+
 ## Use the mouse
 
 - Click a file to select it and focus its panel.
