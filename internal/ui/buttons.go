@@ -116,6 +116,32 @@ func buttonRow(buttons []button, width int) string {
 	return strings.Join(append(lines, line), "\n")
 }
 
+// formButtonLayout lays the connection dialog's buttons out: the first (the
+// primary action) across the full width, the rest in two equal columns below,
+// with a blank line between rows so the chips don't touch.
+func formButtonLayout(buttons []button, width int) string {
+	draw := func(b button, w int) string {
+		label := strings.TrimSpace(b.label)
+		if b.chip {
+			pad := max(0, w-lipgloss.Width(label)-2)
+			left := pad / 2
+			return pill(colorMuted, strings.Repeat(" ", left)+label+strings.Repeat(" ", pad-left))
+		}
+		return lipgloss.NewStyle().Foreground(colorAccent).Bold(true).Render(b.label)
+	}
+
+	col := (width - 2) / 2
+	lines := []string{draw(buttons[0], width)}
+	for i := 1; i < len(buttons); i += 2 {
+		row := draw(buttons[i], col)
+		if i+1 < len(buttons) {
+			row += "  " + draw(buttons[i+1], col)
+		}
+		lines = append(lines, "", row)
+	}
+	return strings.Join(lines, "\n")
+}
+
 // activeDialog is the dialog on screen and what can be clicked in it. render
 // draws what this returns, so the two cannot disagree about which is on top.
 func (a App) activeDialog() (view string, buttons []button, ok bool) {
@@ -293,10 +319,19 @@ func (a App) connButtons() []button {
 		a.connBar.focused = fieldProtocol
 		return a
 	}
-	return []button{
-		{label: "◂", press: keyPress(keyProtocolPrev.Keys()[0]), prepare: protocol},
-		{label: "▸", press: keyPress(keyProtocolNext.Keys()[0]), prepare: protocol},
-	}
+	return append(formButtons(),
+		button{label: "◂", press: keyPress(keyProtocolPrev.Keys()[0]), prepare: protocol},
+		button{label: "▸", press: keyPress(keyProtocolNext.Keys()[0]), prepare: protocol})
+}
+
+func formButtons() []button {
+	return chips([]button{
+		keyButton("Connect", keySubmit),
+		keyButton("Close", keyEsc),
+		keyButton("Save", keySaveFavorite),
+		keyButton("Favorites", keyFavorites),
+		keyButton("Recent", keyHistory),
+	})
 }
 
 // rowSelects moves the favorites cursor to a row; a second click on it in time

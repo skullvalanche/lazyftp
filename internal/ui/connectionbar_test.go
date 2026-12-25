@@ -69,22 +69,19 @@ func TestProtocolCyclesAndPortPlaceholderFollows(t *testing.T) {
 		t.Fatalf("the bar opens on field %d, want the protocol field", bar.focused)
 	}
 
-	if got := bar.inputs[fieldPort].Placeholder; got != "21" {
-		t.Errorf("port placeholder is %q on FTP, want \"21\"", got)
+	if got := bar.inputs[fieldPort].Placeholder; bar.protocol != client.SFTP || got != "22" {
+		t.Errorf("the bar starts on %s port %q, want SFTP port 22", bar.protocol, got)
 	}
 
 	bar, _ = bar.Update(right)
-	bar, _ = bar.Update(right)
-	if bar.protocol != client.SFTP {
-		t.Fatalf("two presses of right landed on %s, want SFTP", bar.protocol)
-	}
-	if got := bar.inputs[fieldPort].Placeholder; got != "22" {
-		t.Errorf("port placeholder is %q on SFTP, want \"22\"", got)
+	if got := bar.inputs[fieldPort].Placeholder; bar.protocol != client.FTP || got != "21" {
+		t.Errorf("right from SFTP landed on %s port %q, want FTP port 21", bar.protocol, got)
 	}
 
 	bar, _ = bar.Update(left)
+	bar, _ = bar.Update(left)
 	if bar.protocol != client.FTPS {
-		t.Errorf("left from SFTP landed on %s, want FTPS", bar.protocol)
+		t.Errorf("two presses of left landed on %s, want FTPS", bar.protocol)
 	}
 }
 

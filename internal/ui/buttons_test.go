@@ -127,7 +127,7 @@ func TestClickConflictAnswers(t *testing.T) {
 
 func TestWheelScrollsHelp(t *testing.T) {
 	a := mouseApp(80, 3)
-	a, _ = send(a, tea.WindowSizeMsg{Width: 80, Height: 20})
+	a, _ = send(a, tea.WindowSizeMsg{Width: 80, Height: 23})
 	a.helpOpen = true
 	if a = wheel(a, 40, 10, tea.MouseWheelDown); a.helpOffset == 0 {
 		t.Fatal("did not scroll")

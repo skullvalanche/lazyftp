@@ -164,7 +164,7 @@ func usage() {
 
 destination is a saved connection (a favorite or a Host from ~/.ssh/config) or
 [ftp|ftps|sftp://][user@]host[:port]. Without a scheme or --protocol the port
-decides: 22 is SFTP, 990 is FTPS, anything else FTP. Passwords are never taken
+decides: none or 22 is SFTP, 990 is FTPS, anything else FTP. Passwords are never taken
 from the command line; lazyftp asks for them.
 
 flags:

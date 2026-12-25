@@ -250,7 +250,7 @@ func themePollTick() tea.Cmd {
 
 const (
 	minWidth  = 60 // below this (or minHeight), show a "too small" message instead
-	minHeight = 20
+	minHeight = 23
 
 	standardBreakpoint = 80 // below this: single file panel, Tab-switched
 )
@@ -339,8 +339,7 @@ func (a App) bottomPanelHeight(bottomH int) int {
 // a question that arrives from a transfer.
 func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	m, cmd := a.update(msg)
-	// A menu also closes when the bar's menus change under it.
-	if next, ok := m.(App); ok && next.menu.open && (!next.menuAvailable() || next.connMenu() != a.connMenu()) {
+	if next, ok := m.(App); ok && next.menu.open && !next.menuAvailable() {
 		next.menu = menuState{}
 		return next, cmd
 	}
@@ -777,12 +776,7 @@ func (a App) render() string {
 	if a.focus == focusConnectionBar || a.helpOpen {
 		base := lipgloss.JoinVertical(lipgloss.Left, menuBar, blankArea(a.width, panelH), blankArea(a.width, bottomH), status)
 		view, _, _ := a.activeDialog()
-		screen := a.withOverlay(base, view)
-		if a.menu.open && a.menuAvailable() {
-			drop, x := a.dropdownView()
-			return lipgloss.NewCompositor(lipgloss.NewLayer(screen), lipgloss.NewLayer(drop).X(x).Y(1).Z(1)).Render()
-		}
-		return screen
+		return a.withOverlay(base, view)
 	}
 
 	// Both fields nil unless --highlight-diff is on: Panel.View treats that

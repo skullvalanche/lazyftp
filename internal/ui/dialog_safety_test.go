@@ -48,7 +48,7 @@ func TestButtonsSurviveRemappedDisplayKeys(t *testing.T) {
 	if a, _ = click(t, a, "[ Close (esc) ]"); a.fileInfoOpen {
 		t.Error("file info still open")
 	}
-	if a, _ = fromConnMenu(t, connApp(), "Close"); a.focus == focusConnectionBar {
+	if a, _ = click(t, connApp(), " Close (esc) "); a.focus == focusConnectionBar {
 		t.Error("connection dialog still open")
 	}
 	list := connApp()

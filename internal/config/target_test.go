@@ -4,17 +4,18 @@ import "testing"
 
 func TestParseTarget(t *testing.T) {
 	ok := map[string]Connection{
-		"nas.lan":                 {Host: "nas.lan", Port: 21, Protocol: "FTP"},
-		"ana@nas.lan":             {Host: "nas.lan", User: "ana", Port: 21, Protocol: "FTP"},
+		"nas.lan":                 {Host: "nas.lan", Port: 22, Protocol: "SFTP"},
+		"ana@nas.lan":             {Host: "nas.lan", User: "ana", Port: 22, Protocol: "SFTP"},
 		"ana@nas.lan:22":          {Host: "nas.lan", User: "ana", Port: 22, Protocol: "SFTP"},
 		"ana@nas.lan:990":         {Host: "nas.lan", User: "ana", Port: 990, Protocol: "FTPS"},
+		"nas.lan:21":              {Host: "nas.lan", Port: 21, Protocol: "FTP"},
 		"nas.lan:2121":            {Host: "nas.lan", Port: 2121, Protocol: "FTP"},
 		"sftp://nas.lan":          {Host: "nas.lan", Port: 22, Protocol: "SFTP"},
 		"SFTP://ana@nas.lan:2222": {Host: "nas.lan", User: "ana", Port: 2222, Protocol: "SFTP"},
 		"ftp://ana@nas.lan:22":    {Host: "nas.lan", User: "ana", Port: 22, Protocol: "FTP"},
 		"ftps://nas.lan":          {Host: "nas.lan", Port: 21, Protocol: "FTPS"},
 		"ana@[2001:db8::1]:22":    {Host: "2001:db8::1", User: "ana", Port: 22, Protocol: "SFTP"},
-		"ana@nas.lan/":            {Host: "nas.lan", User: "ana", Port: 21, Protocol: "FTP"},
+		"ana@nas.lan/":            {Host: "nas.lan", User: "ana", Port: 22, Protocol: "SFTP"},
 	}
 	for arg, want := range ok {
 		got, err := ParseTarget(arg, "")

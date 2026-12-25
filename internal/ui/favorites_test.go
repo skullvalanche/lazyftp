@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/MawCeron/lazyftp/internal/client"
 	"github.com/MawCeron/lazyftp/internal/config"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/zalando/go-keyring"
 )
 
@@ -135,6 +136,9 @@ func TestDialogsFitTheirBox(t *testing.T) {
 				t.Errorf("%s line %d is %d wide, want 56: %q", name, i, w, line)
 			}
 		}
+	}
+	if !strings.Contains(ansi.Strip(bar.View(80)), "Close (esc)") {
+		t.Error("form buttons were cut")
 	}
 }
 

@@ -211,7 +211,7 @@ func TestDisconnectedWhileMenuOpen(t *testing.T) {
 func TestDropdownsFitMinimumSize(t *testing.T) {
 	for i := range menuTitles {
 		a := mouseApp(60, 3)
-		a, _ = send(a, tea.WindowSizeMsg{Width: 60, Height: 20})
+		a, _ = send(a, tea.WindowSizeMsg{Width: 60, Height: 23})
 		a = a.openMenu(i)
 		items := a.menus()[i].items
 		locate(t, a, items[len(items)-1].label)

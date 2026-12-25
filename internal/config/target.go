@@ -10,9 +10,9 @@ import (
 var schemes = map[string]string{"ftp": "FTP", "ftps": "FTPS", "sftp": "SFTP"}
 
 // ParseTarget reads [scheme://][user@]host[:port]. The protocol is the scheme,
-// else the one asked for by --protocol, else decided by the port: 22 is SFTP,
-// 990 is FTPS, anything else FTP, which is also where the connection dialog
-// starts. A password is refused: it would end up in the shell history and in
+// else the one asked for by --protocol, else decided by the port: none or 22
+// is SFTP, which is also where the connection dialog starts, 990 is FTPS,
+// anything else FTP. A password is refused: it would end up in the shell history and in
 // the process list.
 func ParseTarget(arg, protocol string) (Connection, error) {
 	raw := arg
@@ -66,7 +66,7 @@ func ParseTarget(arg, protocol string) (Connection, error) {
 
 func protocolForPort(port int) string {
 	switch port {
-	case 22:
+	case 0, 22:
 		return "SFTP"
 	case 990:
 		return "FTPS"
