@@ -36,11 +36,7 @@ func (a App) menuBarView() string {
 // contextKeys are the answers to whatever is waiting for one: a dialog, a
 // prompt or a filter. It is nil when nothing is.
 func (a App) contextKeys() []key.Binding {
-	var jumping, creatingDir, renaming, chmodding, deleting bool
 	p := a.focusedPanel()
-	if p != nil {
-		jumping, creatingDir, renaming, chmodding, deleting = p.jumping, p.creatingDir, p.renaming, p.chmodding, p.deleting
-	}
 	km := footerKeyMap{
 		focus:        a.focus,
 		connecting:   a.connecting,
@@ -54,11 +50,6 @@ func (a App) contextKeys() []key.Binding {
 		hostKey:      a.hostKey != nil,
 		conflict:     a.conflictKeys(),
 		barMode:      a.connBar.mode,
-		jumping:      jumping,
-		creatingDir:  creatingDir,
-		renaming:     renaming,
-		chmodding:    chmodding,
-		deleting:     deleting,
 	}
 	if keys := km.ShortHelp(); len(keys) > 0 {
 		return keys

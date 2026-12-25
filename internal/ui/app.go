@@ -488,6 +488,12 @@ func (a App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return a.openMenu(0), nil
 		}
 
+		// A panel's question is a dialog: it takes every key until answered.
+		if p := a.promptPanel(); p != nil {
+			*p, cmd = p.Update(msg)
+			return a, cmd
+		}
+
 		// A panel's own jump-to-path input, its new-directory input, its
 		// rename input, its delete confirmation, and a filter query being
 		// typed are all modal in the same way: while any is focused, global
@@ -851,6 +857,10 @@ func (a App) render() string {
 	}
 	if a.pending != nil {
 		return a.withOverlay(base, a.pending.View(a.width))
+	}
+	if p := a.promptPanel(); p != nil && a.hostKey == nil && a.cancelling == nil && a.enqueueing == nil && len(a.conflicts) == 0 {
+		view, _ := p.promptView(a.width)
+		return a.withOverlay(base, view)
 	}
 	if a.fileInfoOpen {
 		return a.withOverlay(base, fileInfoView(a.fileInfoFile, a.width))

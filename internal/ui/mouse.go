@@ -22,7 +22,8 @@ type rowClick struct {
 // dialogOpen reports whether something drawn over the panes owns the input.
 func (a App) dialogOpen() bool {
 	return a.quit != nil || a.pending != nil || a.hostKey != nil || len(a.conflicts) > 0 ||
-		a.helpOpen || a.fileInfoOpen || a.cancelling != nil || a.enqueueing != nil
+		a.helpOpen || a.fileInfoOpen || a.cancelling != nil || a.enqueueing != nil ||
+		a.local.promptOpen() || a.remote.promptOpen()
 }
 
 // paneAt is the pane drawn at a screen position, and the line its top border is

@@ -699,29 +699,6 @@ func (p Panel) View(width, height int, active bool, diff diffMarks) string {
 
 	var pathLine string
 	switch {
-	case p.jumping:
-		prompt := lipgloss.NewStyle().Foreground(colorAccent).Bold(true).Render(":")
-		pathLine = prompt + " " + p.jumpInput.View()
-
-	case p.creatingDir:
-		prompt := lipgloss.NewStyle().Foreground(colorAccent).Bold(true).Render("+")
-		pathLine = prompt + " " + p.createInput.View()
-
-	case p.renaming:
-		prompt := lipgloss.NewStyle().Foreground(colorAccent).Bold(true).Render("*")
-		pathLine = prompt + " " + p.renameInput.View()
-
-	case p.chmodding:
-		prompt := lipgloss.NewStyle().Foreground(colorAccent).Bold(true).Render("#")
-		pathLine = prompt + " " + p.chmodInput.View()
-
-	case p.deleting:
-		label := fmt.Sprintf("Delete %d items?", len(p.deletingFiles))
-		if len(p.deletingFiles) == 1 {
-			label = fmt.Sprintf("Delete %q?", p.deletingFiles[0].Name)
-		}
-		pathLine = lipgloss.NewStyle().Foreground(colorError).Bold(true).Render(label)
-
 	case p.list.FilterState() != list.Unfiltered:
 		// Match counter, styled "12/340": visible listed items over the
 		// total unfiltered count, shown whenever a filter is typing or

@@ -191,8 +191,8 @@ func TestWheelScrollsHoveredBottomPanelOnly(t *testing.T) {
 func TestMouseIgnoredWhilePanelPromptOpen(t *testing.T) {
 	a := mouseApp(120, 10)
 	a, _ = click(t, a, "lfile01")
-	a.local.deleting = true
 	x, y := locate(t, a, "lfile04")
+	a.local.deleting = true
 	a, _ = send(a, tea.MouseClickMsg{X: x, Y: y, Button: tea.MouseLeft})
 	a = wheel(a, x, y, tea.MouseWheelDown)
 	if got := cursorName(a.local); got != "lfile01" {

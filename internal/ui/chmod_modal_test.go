@@ -50,15 +50,3 @@ func TestTabAndQDoNotLeaveThePermissionsInput(t *testing.T) {
 		t.Error("q opened the quit prompt while typing a mode")
 	}
 }
-
-func TestTheFooterShowsTheKeysOfThePermissionsInput(t *testing.T) {
-	a := appWithRemote(t, model.FileInfo{Name: "a.sh", Mode: 0o640})
-	a, _ = pressApp(t, a, tea.KeyPressMsg{Code: 'm', Text: "m"})
-
-	if got := (footerKeyMap{focus: focusRemote, chmodding: true}).ShortHelp(); len(got) != 2 || got[0].Help().Desc != "apply" {
-		t.Errorf("footer = %v, want apply and cancel", got)
-	}
-	if !a.remote.chmodding {
-		t.Fatal("the input is not open")
-	}
-}

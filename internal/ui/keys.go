@@ -150,11 +150,6 @@ type footerKeyMap struct {
 	hostKey      bool
 	conflict     []key.Binding
 	barMode      barMode
-	jumping      bool
-	creatingDir  bool
-	renaming     bool
-	chmodding    bool
-	deleting     bool
 }
 
 func (k footerKeyMap) ShortHelp() []key.Binding {
@@ -180,16 +175,6 @@ func (k footerKeyMap) ShortHelp() []key.Binding {
 		return []key.Binding{keyCancelConfirm, keyBack}
 	case k.cancelling:
 		return []key.Binding{keyListMove, keyCancelPick, keyCancelClose}
-	case k.jumping:
-		return []key.Binding{keyJumpGo, keyJumpCancel}
-	case k.creatingDir:
-		return []key.Binding{keyMkdirConfirm, keyMkdirCancel}
-	case k.renaming:
-		return []key.Binding{keyRenameConfirm, keyRenameCancel}
-	case k.chmodding:
-		return []key.Binding{keyChmodConfirm, keyChmodCancel}
-	case k.deleting:
-		return []key.Binding{keyDeleteConfirm, keyDeleteCancel}
 	case k.focus == focusConnectionBar && k.barMode == modeList:
 		return []key.Binding{keyListMove, keyListFill, keyListChange, keyListRemove, keyBack}
 	case k.focus == focusConnectionBar && k.barMode == modeHistory:
