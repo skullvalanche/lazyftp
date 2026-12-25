@@ -12,9 +12,6 @@ stfu_ftp is a dual-pane terminal client for FTP, FTPS and SFTP: your local files
 - **Dialogs** are centered overlays with clickable buttons for every choice, and every key shown on a button also works.
 - **Keyboard-first**: every action has a key, remappable in `config.toml` under `[keys]`; `?` opens the help screen, which shows your current bindings.
 - **Themes**, `--highlight-diff`, filtering, sorting by name/size/date, hidden files.
-
-stfu_ftp keeps its own files apart from lazyftp: config, history and pending transfers live in a `stfu_ftp` config folder, and saved passwords use the `stfu_ftp` keyring service. A lazyftp install is left untouched and both can be installed side by side.
-
 ## Build
 
 Requires Go 1.26.10 or later.
@@ -46,4 +43,4 @@ The binary is `stfu` (the project and its config folder are `stfu_ftp`). Run `./
 
 ## Credits and license
 
-stfu_ftp began as a fork of [lazyftp](https://github.com/MawCeron/lazyftp) by Mauricio Cerón and continues under the MIT License; the original copyright notice is kept in [LICENSE](LICENSE). The history up to 0.5.1 in [CHANGELOG.md](CHANGELOG.md) is lazyftp's; stfu_ftp's changes are listed above it and the rest of the documentation describes this fork.
+stfu_ftp began as a fork of [lazyftp](https://github.com/MawCeron/lazyftp) by Mauricio Cerón and continues under the MIT License; [LICENSE](LICENSE) keeps the original copyright notice alongside Skullvalanche's for the fork's changes. The history up to 0.5.1 in [CHANGELOG.md](CHANGELOG.md) is lazyftp's; stfu_ftp's changes are listed above it and the rest of the documentation describes this fork.
