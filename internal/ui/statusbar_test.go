@@ -25,7 +25,7 @@ func TestBarsLayout(t *testing.T) {
 	if len(lines) != 30 {
 		t.Fatalf("%d lines", len(lines))
 	}
-	for _, want := range []string{"File  Selection  Transfer  View  Help", "lazyftp  dev"} {
+	for _, want := range []string{" File   Selection   Transfer   View   Help ", "lazyftp  dev"} {
 		if !strings.Contains(lines[0], want) {
 			t.Errorf("top line lacks %q: %q", want, lines[0])
 		}

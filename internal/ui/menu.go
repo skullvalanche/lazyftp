@@ -174,9 +174,10 @@ func (a App) handleMenuKey(msg tea.KeyPressMsg) (App, tea.Cmd) {
 
 // menuTitleX is the column title i starts at on the menu bar.
 func menuTitleX(i int) int {
-	x := 1
+	// Each title is a button with a space either side, one apart.
+	x := 2
 	for _, title := range menuTitles[:i] {
-		x += len(title) + 2
+		x += len(title) + 3
 	}
 	return x
 }
