@@ -11,18 +11,33 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      # GoReleaser builds the changelog from history, which a shallow clone lacks.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
-      - uses: goreleaser/goreleaser-action@v7
-        with:
-          version: '~> v2'
-          args: release --clean
+      - name: Install go-ape
+        run: go install github.com/JairusSW/go-ape/cmd/go-ape@v0.4.0
+
+      - name: Build cross-platform binary
+        run: |
+          mkdir -p dist
+          "$(go env GOPATH)/bin/go-ape" build \
+            --reproducible \
+            --no-control-flags \
+            -ldflags "-X main.version=${GITHUB_REF_NAME#v}" \
+            -o dist/stfu.com ./cmd/stfu
+
+      - name: Verify and checksum
+        run: |
+          "$(go env GOPATH)/bin/go-ape" verify dist/stfu.com
+          (cd dist && sha256sum stfu.com > SHA256SUMS)
+
+      - name: Publish GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/stfu.com dist/SHA256SUMS \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes

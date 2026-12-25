@@ -647,8 +647,9 @@ install.
 
 A second workflow runs `govulncheck` on the same events and every Monday, and fails when a
 vulnerability is reachable from the code. The Go version is the one `go.mod` names, so it names a
-release whose standard library is already patched. Pushing a tag builds the release with
-GoReleaser, and Dependabot opens weekly pull requests for the modules and the actions.
+release whose standard library is already patched. Pushing a tag builds the release's single
+cross-platform `stfu.com` with go-ape and attaches it to the GitHub Release, and Dependabot opens
+weekly pull requests for the modules and the actions.
 
 `--verbose` puts the FTP control dialogue, or SFTP's request lines, in the Log panel, and `--log-file <path>` writes
 everything the panel shows to a file as well. Together they are how a connection problem becomes

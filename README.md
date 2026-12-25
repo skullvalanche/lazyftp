@@ -12,6 +12,23 @@ stfu_ftp is a dual-pane terminal client for FTP, FTPS and SFTP: your local files
 - **Dialogs** are centered overlays with clickable buttons for every choice, and every key shown on a button also works.
 - **Keyboard-first**: every action has a key, remappable in `config.toml` under `[keys]`; `?` opens the help screen, which shows your current bindings.
 - **Themes**, `--highlight-diff`, filtering, sorting by name/size/date, hidden files.
+
+## Install
+
+Each release ships one file, [`stfu.com`](https://github.com/skullvalanche/stfu_ftp/releases/latest/download/stfu.com), built with [go-ape](https://go-ape.jairus.dev/). It is a cross-platform binary: the same download runs on **Windows, macOS and Linux**, on both **amd64 (x86-64)** and **arm64**. There is no separate build or package to pick per platform, so you can copy the one file to a desktop, a Linux server or a NAS and run it there.
+
+```bash
+curl -fsSL https://github.com/skullvalanche/stfu_ftp/releases/latest/download/stfu.com -o stfu.com
+chmod +x stfu.com
+./stfu.com
+```
+
+On Windows, download `stfu.com` from the release page and run it from a terminal (for example `.\stfu.com` in PowerShell). It is a polyglot executable rather than a signed macOS or Windows binary, so Gatekeeper or SmartScreen may warn about it; the release also includes `SHA256SUMS`. Like any TUI, run it from a terminal. To install with Go 1.26.10 or later instead:
+
+```bash
+go install github.com/skullvalanche/stfu_ftp/cmd/stfu@latest
+```
+
 ## Build
 
 Requires Go 1.26.10 or later.
@@ -20,13 +37,14 @@ Requires Go 1.26.10 or later.
 go build -o stfu ./cmd/stfu
 ```
 
-For a static Linux x86-64 binary, such as for a NAS:
+To build the single cross-platform `stfu.com` yourself, install [go-ape](https://go-ape.jairus.dev/) and build with it:
 
 ```bash
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o stfu_linux ./cmd/stfu
+go install github.com/JairusSW/go-ape/cmd/go-ape@v0.4.0
+go-ape build --reproducible --no-control-flags -o stfu.com ./cmd/stfu
 ```
 
-The binary is `stfu` (the project and its config folder are `stfu_ftp`). Run `./stfu` (add `--config config.toml` to use a specific config file). The connection dialog opens at start; the Local panel shows the folder you ran it from.
+The binary is `stfu` when built with Go, or `stfu.com` from a release (the project and its config folder are `stfu_ftp`). Run `./stfu` or `./stfu.com` (add `--config config.toml` to use a specific config file). The connection dialog opens at start; the Local panel shows the folder you ran it from.
 
 ## Documentation
 
