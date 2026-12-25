@@ -12,6 +12,7 @@ Flags go before the destination. An invalid flag prints the usage and exits with
 
 | Flag | What it does |
 |------|--------------|
+| `--config <path>` | Read `config.toml` from this path instead of the default user config location. A missing file is the same as a fresh config: the built-in defaults apply |
 | `--verbose` | Show the FTP control dialogue in the Log. SFTP has no such dialogue, so it shows one line per request instead |
 | `--log-file <path>` | Write the log to a file as well, appending to it. A new file is created readable only by you, and an existing one is tightened to match |
 | `--no-nerd-fonts` | Use plain Unicode symbols instead of Nerd Font icons |
@@ -33,6 +34,7 @@ The destination can be a favorite, a `Host` from `~/.ssh/config`, `user@host`, `
 | `max_transfer_depth` | `64` | Folder levels a folder transfer may go down |
 | `max_transfer_entries` | `100000` | Files and folders a folder transfer may handle |
 | `max_transfer_bytes` | no limit | Total bytes a folder transfer may move. `0` or absent means no limit |
+| `keys` | built-in keys | A table remapping any key. See [Keybindings](keybindings.md) |
 
 ```toml
 theme = "catppuccin-mocha"
@@ -40,6 +42,10 @@ max_transfers = 3
 max_transfer_depth = 64
 max_transfer_entries = 100000
 max_transfer_bytes = 10737418240  # 10 GB
+
+[keys]
+up = "u"   # go up was "- backspace h"
+quit = "Q" # quit was "q"
 ```
 
 A negative value, or a `max_transfers` above 10, is replaced and the Log says so. lazyftp reads the file at start, so restart it after a change.

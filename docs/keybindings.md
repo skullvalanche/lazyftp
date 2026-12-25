@@ -2,6 +2,138 @@
 
 The keys in lazyftp, by where they work. Press `?` in the app for the same list. A `/` between two keys means either one works.
 
+## Customizing the keys
+
+Every key above is the default. You can change any of them with a `[keys]` table in `config.toml` (the config file sits in your user config directory; see [Configuration](configuration.md)). Each entry maps a name to one or more keys, space-separated:
+
+```toml
+[keys]
+up = "u"        # was "- backspace h"
+quit = "Q"     # was "q"
+sort_next = "x" # was "s"
+```
+
+Restart lazyftp after a change; absent entries keep their defaults, and unknown names are ignored.
+
+### Names
+
+The names below are the ones you can override.
+
+Anywhere:
+
+| Name | Default | What it does |
+|------|---------|--------------|
+| `quit` | `q` `Q` | Quit. Asks first if transfers are running |
+| `help` | `?` | Open the help screen |
+| `connect` | `Ctrl+L` | Open the connection dialog |
+| `disconnect` | `Ctrl+X` | Disconnect without quitting |
+| `switch` | `Tab` | Switch panel within the current group |
+| `switch_zone` | `Shift+Tab` | Switch between the two groups |
+| `upload` | `U` | Upload or download the marked files, whatever panel has focus |
+| `download` | `D` | Upload or download the marked files, whatever panel has focus |
+| `cancel_transfers` | `c` | Cancel a transfer: pick one from those running or queued, then confirm |
+| `quit_now` | `Ctrl+C` | Quit from the quit dialog at once |
+| `esc` | `esc` | The shared Esc key |
+| `cancel_connecting` | `esc` | Abandon a connection attempt |
+| `cancel_connection` | `esc` | Close the connection dialog |
+| `cancel_help` | `esc` | Close the help screen |
+| `cancel_file_info` | `esc` | Close the file info box |
+
+File panels:
+
+| Name | Default | What it does |
+|------|---------|--------------|
+| `open` | `enter` `l` | Open a folder, or show a file's exact size and full timestamp |
+| `up` | `-` `Backspace` `h` | Go up one level |
+| `mark` | `Space` | Mark or unmark a file or folder |
+| `transfer` | `t` | Transfer: upload from Local, download from Remote |
+| `refresh` | `r` | Read the current folder again |
+| `sort_next` | `s` | Cycle the sort column |
+| `sort_flip` | `S` | Reverse the sort direction |
+| `jump` | `:` | Jump to a path |
+| `toggle_hidden` | `Ctrl+H` | Show or hide hidden files, for this panel only |
+| `mkdir` | `Ctrl+N` | Create a folder |
+| `rename` | `F2` | Rename the file or folder under the cursor |
+| `delete` | `d` | Delete the selected or marked files |
+| `chmod` | `m` | Change permissions of the selected files, over SFTP only |
+| `jump_go` | `enter` | Confirm the jump |
+| `jump_cancel` | `esc` | Cancel the jump |
+| `mkdir_confirm` | `enter` | Confirm the new folder |
+| `mkdir_cancel` | `esc` | Cancel the new folder |
+| `rename_confirm` | `enter` | Confirm the rename |
+| `rename_cancel` | `esc` | Cancel the rename |
+| `chmod_confirm` | `enter` | Apply the mode |
+| `chmod_cancel` | `esc` | Cancel the mode |
+| `delete_confirm` | `enter` | Confirm the delete |
+| `delete_cancel` | `esc` | Cancel the delete |
+
+Connection dialog:
+
+| Name | Default | What it does |
+|------|---------|--------------|
+| `next_field` | `Tab` | Next field |
+| `prev_field` | `Shift+Tab` | Previous field |
+| `protocol_prev` | `left` | Previous protocol |
+| `protocol_next` | `right` `Space` | Next protocol |
+| `protocol` | `left` `right` | Protocol field display copy |
+| `submit` | `enter` | Connect |
+| `favorites` | `Ctrl+O` | Open the favorites list |
+| `history` | `Ctrl+R` | Open the recent connections |
+| `save_favorite` | `Ctrl+S` | Save the connection as a favorite |
+| `list_move` | `up` `down` | Move in the favorites and recent lists |
+| `list_fill` | `enter` | Connect to the selected favorite |
+| `list_change` | `e` | Edit the selected favorite |
+| `list_remove` | `d` | Delete the selected favorite |
+| `save_confirm` | `enter` | Confirm the save |
+| `save_pass` | `Tab` | Move to the password field |
+| `replace_ok` | `y` | Replace the existing favorite |
+| `back` | `esc` | Back to the form |
+
+Dialogs about files that exist:
+
+| Name | Default | What it does |
+|------|---------|--------------|
+| `conflict_overwrite` | `o` | Overwrite |
+| `conflict_skip` | `s` | Skip |
+| `conflict_rename` | `r` | Rename |
+| `conflict_per_file` | `f` | Ask about each file |
+| `conflict_all` | `a` | Apply the answer to all |
+| `conflict_rest` | `a` | Apply the answer to the rest of the batch |
+| `conflict_esc_skip` | `esc` | Skip the file in one-by-one mode |
+| `conflict_abandon` | `esc` | Abandon the batch |
+
+Cancel-transfer dialog:
+
+| Name | Default | What it does |
+|------|---------|--------------|
+| `cancel_pick` | `enter` | Pick the transfer to cancel |
+| `cancel_confirm` | `enter` | Confirm the cancellation |
+| `cancel_close` | `esc` | Close the dialog |
+
+Quit dialog:
+
+| Name | Default | What it does |
+|------|---------|--------------|
+| `quit_confirm` | `enter` | Quit |
+| `quit_stay` | `esc` | Stay |
+
+Pending transfers dialog:
+
+| Name | Default | What it does |
+|------|---------|--------------|
+| `pending_requeue` | `enter` | Queue the listed transfers again |
+| `pending_discard` | `d` | Discard them |
+| `pending_later` | `esc` | Keep them for the next connection |
+
+Host key prompt:
+
+| Name | Default | What it does |
+|------|---------|--------------|
+| `host_key_trust` | `y` | Trust the host key |
+| `host_key_reject` | `n` `esc` | Reject the host key |
+
+The Log and Processes scroll keys (`j` `k`, `Up` `Down`, `PgUp`, `PgDn`) come from the viewport component and are not remappable.
+
 ## Anywhere
 
 | Key | What it does |

@@ -227,7 +227,16 @@ func (c ConnectionBar) View(maxWidth int) string {
 		return c.replaceView(maxWidth)
 	}
 
-	width := 56
+	body, width := c.formLayout(maxWidth)
+	return dialogBox("Connection", body, width)
+}
+
+// formLayout builds the Connection dialog's form: the six fields with a
+// blank row after each, then a gap, then the usage hint. View draws the
+// result in a box; focusFieldAt measures the same string to locate that
+// box on screen, so the two can't drift apart.
+func (c ConnectionBar) formLayout(maxWidth int) (body string, width int) {
+	width = 56
 	if width > maxWidth-2 {
 		width = maxWidth - 2
 	}
@@ -268,9 +277,35 @@ func (c ConnectionBar) View(maxWidth int) string {
 		warning := lipgloss.NewStyle().Foreground(colorError).Width(borderInteriorWidth(width)).Render(plainFTPWarning)
 		gap = "\n\n" + warning + "\n\n"
 	}
-	body := strings.Join(fields, "\n") + gap + hint
+	return strings.Join(fields, "\n") + gap + hint, width
+}
 
-	return dialogBox("Connection", body, width)
+// focusFieldAt focuses the form field at screen coordinates (x, y), if the
+// click lands on one. The dialog is centered exactly as withOverlay centers
+// it in App.render; inside it, the fields sit one per row on even body rows
+// -- one row down from the border, and one row apart -- in reading order.
+func (c ConnectionBar) focusFieldAt(x, y, termW, termH int) ConnectionBar {
+	body, width := c.formLayout(termW)
+
+	x0 := (termW - width) / 2
+	if x0 < 0 {
+		x0 = 0
+	}
+	h := lipgloss.Height(body) + 2
+	y0 := (termH - h) / 2
+	if y0 < 0 {
+		y0 = 0
+	}
+
+	fields := []connField{fieldProtocol, fieldHost, fieldPort, fieldUser, fieldPass, fieldKey}
+	for i, f := range fields {
+		if y == y0+1+2*i && x >= x0 && x < x0+width {
+			c = c.blur()
+			c.focused = f
+			return c.focus()
+		}
+	}
+	return c
 }
 
 func (c ConnectionBar) connect() tea.Cmd {

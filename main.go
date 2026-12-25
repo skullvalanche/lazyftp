@@ -26,6 +26,7 @@ func main() {
 	identity := flag.String("identity", "", "SFTP private key `path` to try first")
 	flag.StringVar(identity, "i", "", "shorthand for --identity")
 	protocolFlag := flag.String("protocol", "", "`ftp`, ftps or sftp; by default the destination's scheme, else its port decides")
+	configPath := flag.String("config", "", "path to config.toml (overrides the default user config location)")
 	flag.Usage = usage
 	flag.Parse()
 
@@ -48,6 +49,9 @@ func main() {
 	var sshHosts []config.Connection
 	var cfgErr, historyErr, sshErr error
 	cfgPath, cfgPathErr := config.Path()
+	if *configPath != "" {
+		cfgPath, cfgPathErr = *configPath, nil
+	}
 	if cfgPathErr == nil {
 		cfg, cfgErr = config.Load(cfgPath)
 	}

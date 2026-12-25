@@ -141,7 +141,7 @@ lazyftp sftp://ana@nas.lan:2222      # the scheme is explicit: ftp, ftps or sftp
 lazyftp -i ~/.ssh/work sftp://nas    # a private key for this connection
 ```
 
-Flags go before the destination. `--verbose` and `--log-file <path>` record what the server says, `-i <path>` picks an SFTP key, and `--highlight-diff` marks files that differ between the panels. The full list is in [Configuration](docs/configuration.md).
+Flags go before the destination. `--config <path>` overrides the default config file location, `--verbose` and `--log-file <path>` record what the server says, `-i <path>` picks an SFTP key, and `--highlight-diff` marks files that differ between the panels. The full list is in [Configuration](docs/configuration.md).
 
 ### Essential keys
 
@@ -155,7 +155,15 @@ Flags go before the destination. `--verbose` and `--log-file <path>` record what
 | `?` | Help screen with every key |
 | `q` | Quit |
 
-Every key is listed in [Keybindings](docs/keybindings.md). Connecting, working with files, transfers, themes and troubleshooting each have a page in [docs/](docs/index.md).
+Every key is listed in [Keybindings](docs/keybindings.md), and every one of them can be changed with a `[keys]` table in `config.toml`:
+
+```toml
+[keys]
+up = "u"      # was "- backspace h"
+quit = "Q"
+```
+
+Connecting, working with files, transfers, themes and troubleshooting each have a page in [docs/](docs/index.md).
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0:1E1E1E,100:5DCAA5&height=1" width="100%" />
 

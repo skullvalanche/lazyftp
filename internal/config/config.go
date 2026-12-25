@@ -37,6 +37,12 @@ type Config struct {
 	MaxTransferDepth   int   `toml:"max_transfer_depth,omitzero"`
 	MaxTransferEntries int   `toml:"max_transfer_entries,omitzero"`
 	MaxTransferBytes   int64 `toml:"max_transfer_bytes,omitzero"`
+
+	// KeyBindings overrides the default key bindings: a map from binding
+	// name (see internal/ui/keys.go) to the key or space-separated keys
+	// to use instead, e.g. [keys] quit = "ctrl+c". Absent or nil means
+	// the built-in defaults are used unchanged.
+	KeyBindings map[string]string `toml:"keys,omitempty"`
 }
 
 const (
@@ -146,4 +152,15 @@ func Save(path string, c Config) error {
 		return err
 	}
 	return os.Rename(f.Name(), path)
+}
+
+// ApplyKeyBindings merges the given overrides into the Config's KeyBindings
+// map. Entries present in overrides replace any existing entries (or add new ones);
+// entries not present in overrides are left unchanged. After calling this the
+// caller should use cfg.KeyBindings (or the merged map) to decide whether to
+// apply runtime overrides to the UI's key bindings.
+func (c Config) ApplyKeyBindings(overrides map[string]string) {
+	for k, v := range overrides {
+		c.KeyBindings[k] = v
+	}
 }
