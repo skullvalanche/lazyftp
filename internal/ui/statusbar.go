@@ -15,12 +15,12 @@ import (
 func (a App) menuBarView() string {
 	bar := lipgloss.NewStyle().Background(colorBarBg)
 	titles := bar.Render(" ")
-	for i, title := range menuTitles {
+	for i, title := range a.barTitles() {
 		if i > 0 {
 			titles += bar.Render(" ")
 		}
 		switch {
-		case !a.menuAvailable():
+		case !a.menuAvailable() || i >= len(a.usableTitles()):
 			titles += bar.Foreground(colorMuted).Render(" " + title + " ")
 		case a.menu.open && a.menu.index == i:
 			titles += pill(colorAccent, title)
@@ -32,6 +32,9 @@ func (a App) menuBarView() string {
 	// A long version string must not push the bar past the terminal.
 	if lipgloss.Width(titles)+lipgloss.Width(identity) > a.width {
 		identity = pill(colorAccent, "lazyftp")
+	}
+	if lipgloss.Width(titles)+lipgloss.Width(identity) > a.width {
+		identity = ""
 	}
 	return composeBar(colorBarBg, a.width, titles, identity)
 }

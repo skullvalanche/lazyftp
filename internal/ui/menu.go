@@ -24,6 +24,38 @@ type menu struct {
 
 var menuTitles = []string{"File", "Selection", "Transfer", "View", "Help"}
 
+const connMenuTitle = "Connection"
+
+// connMenu is true while the connection form is on screen. It then has a menu
+// of its own, ahead of the others and the only one usable.
+func (a App) connMenu() bool {
+	return a.focus == focusConnectionBar && a.connBar.mode == modeForm
+}
+
+// barTitles are the titles drawn on the menu bar, and usableTitles those of
+// them that open.
+func (a App) barTitles() []string {
+	if a.connMenu() {
+		return append([]string{connMenuTitle}, menuTitles...)
+	}
+	return menuTitles
+}
+
+func (a App) usableTitles() []string {
+	if a.connMenu() {
+		return a.barTitles()[:1]
+	}
+	return menuTitles
+}
+
+// pressKey runs a menu item through the key's own handler.
+func pressKey(b key.Binding) func(App) (App, tea.Cmd) {
+	return func(a App) (App, tea.Cmd) {
+		next, cmd := a.Update(keyPress(b.Keys()[0]))
+		return next.(App), cmd
+	}
+}
+
 var keyListFilter = key.NewBinding(key.WithKeys("/"))
 
 // onPanelItem runs a panel action on whichever panel has the focus then.
@@ -39,6 +71,17 @@ func only(f func(App) App) func(App) (App, tea.Cmd) {
 // cannot go stale. An item is disabled when its key would silently do nothing;
 // where the key logs why it cannot act, the item does the same.
 func (a App) menus() []menu {
+	if a.connMenu() {
+		c := a.connBar
+		return []menu{{connMenuTitle, []menuItem{
+			{label: "Connect", keys: keySubmit, enabled: true, run: pressKey(keySubmit)},
+			{label: "Favorites…", keys: keyFavorites, enabled: len(c.favorites)+len(c.sshHosts) > 0, run: pressKey(keyFavorites)},
+			{label: "Recent…", keys: keyHistory, enabled: len(c.recent) > 0, run: pressKey(keyHistory)},
+			{label: "Save…", keys: keySaveFavorite, enabled: c.inputs[fieldHost].Value() != "", run: pressKey(keySaveFavorite)},
+			{label: "Close", keys: keyEsc, enabled: true, run: pressKey(keyEsc)},
+		}}}
+	}
+
 	// p stands in for "no file panel has the focus" when it is empty.
 	var p Panel
 	focused := a.focusedPanel()
@@ -119,8 +162,13 @@ type menuState struct {
 
 // menuAvailable is false while something else is waiting for an answer.
 func (a App) menuAvailable() bool {
-	return !a.dialogOpen() && a.focus != focusConnectionBar && !a.tooSmall() &&
-		!a.local.prompting() && !a.remote.prompting()
+	if a.dialogOpen() || a.tooSmall() {
+		return false
+	}
+	if a.focus == focusConnectionBar {
+		return a.connMenu()
+	}
+	return !a.local.prompting() && !a.remote.prompting()
 }
 
 func (a App) openMenu(i int) App {
@@ -158,9 +206,10 @@ func (a App) handleMenuKey(msg tea.KeyPressMsg) (App, tea.Cmd) {
 	case "down":
 		return a.stepMenuItem(1), nil
 	case "left":
-		return a.openMenu((a.menu.index - 1 + len(menuTitles)) % len(menuTitles)), nil
+		n := len(a.usableTitles())
+		return a.openMenu((a.menu.index - 1 + n) % n), nil
 	case "right":
-		return a.openMenu((a.menu.index + 1) % len(menuTitles)), nil
+		return a.openMenu((a.menu.index + 1) % len(a.usableTitles())), nil
 	case "enter":
 		return a.runMenuItem(a.menu.item)
 	case "esc":
@@ -173,10 +222,10 @@ func (a App) handleMenuKey(msg tea.KeyPressMsg) (App, tea.Cmd) {
 }
 
 // menuTitleX is the column title i starts at on the menu bar.
-func menuTitleX(i int) int {
+func (a App) menuTitleX(i int) int {
 	// Each title is a button with a space either side, one apart.
 	x := 2
-	for _, title := range menuTitles[:i] {
+	for _, title := range a.barTitles()[:i] {
 		x += len(title) + 3
 	}
 	return x
@@ -218,7 +267,7 @@ func (a App) dropdownView() (view string, x int) {
 
 	view = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(colorAccent).
 		Render(strings.Join(rows, "\n"))
-	return view, max(0, min(menuTitleX(a.menu.index)-1, a.width-lipgloss.Width(view)))
+	return view, max(0, min(a.menuTitleX(a.menu.index)-1, a.width-lipgloss.Width(view)))
 }
 
 // handleMenuClick takes the clicks that belong to the menus: on a title, or
@@ -228,8 +277,8 @@ func (a App) handleMenuClick(m tea.Mouse) (App, tea.Cmd, bool) {
 		return a, nil, false
 	}
 	if m.Y == 0 {
-		for i, title := range menuTitles {
-			if x := menuTitleX(i); m.X >= x-1 && m.X <= x+len(title) {
+		for i, title := range a.usableTitles() {
+			if x := a.menuTitleX(i); m.X >= x-1 && m.X <= x+len(title) {
 				if a.menu.open && a.menu.index == i {
 					a.menu = menuState{}
 					return a, nil, true

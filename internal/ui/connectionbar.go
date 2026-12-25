@@ -224,7 +224,7 @@ func (c ConnectionBar) View(maxWidth int) string {
 }
 
 // formLayout builds the Connection dialog's form: the six fields with a
-// blank row after each, then a gap, then the usage hint. View draws the
+// blank row after each, and the plain FTP warning. View draws the
 // result in a box; focusFieldAt measures the same string to locate that
 // box on screen, so the two can't drift apart.
 func (c ConnectionBar) formLayout(maxWidth int) (body string, width int) {
@@ -263,13 +263,12 @@ func (c ConnectionBar) formLayout(maxWidth int) (body string, width int) {
 		row("Key", c.inputs[fieldKey]),
 	}
 
-	buttons := buttonRow(formButtons(), borderInteriorWidth(width))
-	gap := "\n\n"
+	warned := ""
 	if c.protocol == client.FTP {
 		warning := lipgloss.NewStyle().Foreground(colorError).Width(borderInteriorWidth(width)).Render(plainFTPWarning)
-		gap = "\n\n" + warning + "\n" // no blank below: the dialog has no row to spare
+		warned = "\n\n" + warning
 	}
-	return strings.Join(fields, "\n") + gap + buttons, width
+	return strings.Join(fields, "\n") + warned, width
 }
 
 // focusFieldAt focuses the form field at screen coordinates (x, y), if the

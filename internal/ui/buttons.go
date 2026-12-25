@@ -23,6 +23,9 @@ var (
 // key, so both go through the same code.
 type button struct {
 	label string
+	// chip draws it filled, as the menu bar's titles are; label then has a
+	// space either side.
+	chip  bool
 	press tea.KeyPressMsg
 	// prepare runs before the press, for a key that needs a field focused.
 	prepare func(App) App
@@ -37,6 +40,16 @@ func keyButton(word string, b key.Binding) button {
 	// ^o rather than ctrl+o, as the dialogs are narrow.
 	shown := strings.Replace(bound, "ctrl+", "^", 1)
 	return button{label: "[ " + word + " (" + shown + ") ]", press: keyPress(bound)}
+}
+
+// chips swaps the brackets for a fill. The width stays the same.
+func chips(buttons []button) []button {
+	for i, b := range buttons {
+		if inner, ok := strings.CutPrefix(b.label, "[ "); ok {
+			buttons[i].label, buttons[i].chip = " "+strings.TrimSuffix(inner, " ]")+" ", true
+		}
+	}
+	return buttons
 }
 
 // helpButton takes its word from the binding's help text.
@@ -94,7 +107,11 @@ func buttonRow(buttons []button, width int) string {
 		if used > 0 {
 			line, used = line+" ", used+1
 		}
-		line, used = line+style.Render(b.label), used+w
+		drawn := style.Render(b.label)
+		if b.chip {
+			drawn = pill(colorMuted, strings.TrimSpace(b.label))
+		}
+		line, used = line+drawn, used+w
 	}
 	return strings.Join(append(lines, line), "\n")
 }
@@ -261,30 +278,24 @@ func (a App) connButtons() []button {
 		for i := start; i < end; i++ {
 			buttons = append(buttons, button{line: 1 + i - start, row: rowSelects(1 + i - start)})
 		}
-		return buttons
+		return chips(buttons)
 	case modeSave:
-		buttons := []button{keyButton("Save", keySubmit), keyButton("Back", keyEsc)}
+		buttons := chips([]button{keyButton("Save", keySubmit), keyButton("Back", keyEsc)})
 		if c.inputs[fieldPass].Value() != "" {
 			buttons = append(buttons, button{label: "remember password", press: keyPress(keyToggleStore.Keys()[0])})
 		}
 		return buttons
 	case modeReplace:
-		return []button{keyButton("Replace", keyReplaceYes), keyButton("Back", keyReplaceNo)}
+		return chips([]button{keyButton("Replace", keyReplaceYes), keyButton("Back", keyReplaceNo)})
 	}
 	protocol := func(a App) App {
 		a.connBar = a.connBar.blur()
 		a.connBar.focused = fieldProtocol
 		return a
 	}
-	return append(formButtons(),
-		button{label: "◂", press: keyPress(keyProtocolPrev.Keys()[0]), prepare: protocol},
-		button{label: "▸", press: keyPress(keyProtocolNext.Keys()[0]), prepare: protocol})
-}
-
-func formButtons() []button {
 	return []button{
-		keyButton("Connect", keySubmit), keyButton("Favorites", keyFavorites), keyButton("Recent", keyHistory),
-		keyButton("Save", keySaveFavorite), keyButton("Close", keyEsc),
+		{label: "◂", press: keyPress(keyProtocolPrev.Keys()[0]), prepare: protocol},
+		{label: "▸", press: keyPress(keyProtocolNext.Keys()[0]), prepare: protocol},
 	}
 }
 

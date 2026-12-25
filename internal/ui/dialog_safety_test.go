@@ -48,30 +48,30 @@ func TestButtonsSurviveRemappedDisplayKeys(t *testing.T) {
 	if a, _ = click(t, a, "[ Close (esc) ]"); a.fileInfoOpen {
 		t.Error("file info still open")
 	}
-	if a, _ = click(t, connApp(), "[ Close (esc) ]"); a.focus == focusConnectionBar {
+	if a, _ = fromConnMenu(t, connApp(), "Close"); a.focus == focusConnectionBar {
 		t.Error("connection dialog still open")
 	}
 	list := connApp()
 	list.connBar.mode = modeList
-	if a, _ = click(t, list, "[ Edit (e) ]"); a.connBar.mode != modeForm {
+	if a, _ = click(t, list, " Edit (e) "); a.connBar.mode != modeForm {
 		t.Error("edit did nothing")
 	}
-	if _, cmd := click(t, list, "[ Delete (d) ]"); cmd == nil {
+	if _, cmd := click(t, list, " Delete (d) "); cmd == nil {
 		t.Error("delete did nothing")
 	}
-	if a, _ = click(t, list, "[ Back (esc) ]"); a.connBar.mode != modeForm {
+	if a, _ = click(t, list, " Back (esc) "); a.connBar.mode != modeForm {
 		t.Error("back did nothing")
 	}
 	save := connApp()
 	save.connBar.mode = modeSave
 	save.connBar.name.SetValue("new")
 	save.connBar.name.Focus()
-	if _, cmd := click(t, save, "[ Save (enter) ]"); cmd == nil {
+	if _, cmd := click(t, save, " Save (enter) "); cmd == nil {
 		t.Error("save did nothing")
 	}
 	replace := connApp()
 	replace.connBar.mode = modeReplace
-	if _, cmd := click(t, replace, "[ Replace (y) ]"); cmd == nil {
+	if _, cmd := click(t, replace, " Replace (y) "); cmd == nil {
 		t.Error("replace did nothing")
 	}
 	connecting := mouseApp(120, 3)

@@ -66,6 +66,13 @@ func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 	if m.Button != tea.MouseLeft {
 		return a, nil
 	}
+	// An open dropdown is drawn over whatever else is clickable.
+	if a.menu.open {
+		if next, cmd, handled := a.handleMenuClick(m); handled {
+			next.lastClick = rowClick{}
+			return next, cmd
+		}
+	}
 	// A terminal too small to draw the dialog has no buttons to hit.
 	if view, buttons, ok := a.activeDialog(); ok && !a.tooSmall() {
 		if b, hit := a.buttonAt(view, buttons, m.X, m.Y); hit {

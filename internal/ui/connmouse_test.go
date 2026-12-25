@@ -2,11 +2,12 @@ package ui
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/client"
 	"github.com/MawCeron/lazyftp/internal/config"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // connApp is an app with the connection dialog open.
@@ -16,28 +17,6 @@ func connApp() App {
 	a.connBar = a.connBar.SetFavorites([]config.Connection{fav})
 	a.connBar = a.connBar.SetRecent([]config.Connection{fav})
 	return a
-}
-
-func TestConnectionFormButtons(t *testing.T) {
-	for label, mode := range map[string]barMode{"[ Favorites (^o) ]": modeList, "[ Recent (^r) ]": modeHistory} {
-		if a, _ := click(t, connApp(), label); a.connBar.mode != mode {
-			t.Errorf("%s: mode %v", label, a.connBar.mode)
-		}
-	}
-	a := connApp()
-	a.connBar = fillField(a.connBar, fieldHost, "nas.lan")
-	saved, _ := click(t, a, "[ Save (^s) ]")
-	if saved.connBar.mode != modeSave {
-		t.Errorf("save: mode %v", saved.connBar.mode)
-	}
-	if _, cmd := click(t, a, "[ Connect (enter) ]"); cmd == nil {
-		t.Error("connect: no command")
-	} else if msg, ok := cmd().(ConnectMsg); !ok || msg.Host != "nas.lan" {
-		t.Errorf("connect: %#v", cmd())
-	}
-	if closed, _ := click(t, a, "[ Close (esc) ]"); closed.focus != focusLocal {
-		t.Errorf("close: focus %v", closed.focus)
-	}
 }
 
 func TestProtocolArrows(t *testing.T) {
@@ -53,24 +32,16 @@ func TestProtocolArrows(t *testing.T) {
 	}
 }
 
-func TestConnectionDialogFitsMinimumSize(t *testing.T) {
-	a := connApp()
-	a, _ = send(a, tea.WindowSizeMsg{Width: 60, Height: 20})
-	a.connBar.protocol = client.FTP // the tallest form: it carries a warning
-	locate(t, a, "Protocol:")
-	locate(t, a, "[ Close (esc) ]")
-}
-
 func TestFavoritesButtonsAndRows(t *testing.T) {
 	a := connApp()
 	a.connBar = a.connBar.openFavorites()
-	if b, _ := click(t, a, "[ Back (esc) ]"); b.connBar.mode != modeForm {
+	if b, _ := click(t, a, " Back (esc) "); b.connBar.mode != modeForm {
 		t.Errorf("back: mode %v", b.connBar.mode)
 	}
-	if b, _ := click(t, a, "[ Edit (e) ]"); b.connBar.mode != modeForm || b.connBar.inputs[fieldHost].Value() != fav.Host {
+	if b, _ := click(t, a, " Edit (e) "); b.connBar.mode != modeForm || b.connBar.inputs[fieldHost].Value() != fav.Host {
 		t.Errorf("edit: mode %v", b.connBar.mode)
 	}
-	if _, cmd := click(t, a, "[ Delete (d) ]"); cmd == nil {
+	if _, cmd := click(t, a, " Delete (d) "); cmd == nil {
 		t.Error("delete: no command")
 	} else if _, ok := cmd().(deleteFavoriteMsg); !ok {
 		t.Errorf("delete: %#v", cmd())
@@ -109,15 +80,15 @@ func TestSaveAndReplaceButtons(t *testing.T) {
 	if a.connBar.remember == was {
 		t.Error("box not toggled")
 	}
-	if b, _ := click(t, a, "[ Back (esc) ]"); b.connBar.mode != modeForm {
+	if b, _ := click(t, a, " Back (esc) "); b.connBar.mode != modeForm {
 		t.Errorf("back: mode %v", b.connBar.mode)
 	}
 	a.connBar.name.SetValue(fav.Name)
-	a, _ = click(t, a, "[ Save (enter) ]")
+	a, _ = click(t, a, " Save (enter) ")
 	if a.connBar.mode != modeReplace {
 		t.Fatalf("mode %v", a.connBar.mode)
 	}
-	if _, cmd := click(t, a, "[ Replace (y) ]"); cmd == nil {
+	if _, cmd := click(t, a, " Replace (y) "); cmd == nil {
 		t.Error("replace: no command")
 	}
 }
@@ -161,5 +132,24 @@ func TestStatusBarButtons(t *testing.T) {
 	a.local.list.SetFilterText("file")
 	if b, _ := click(t, a, "[ Clear (esc) ]"); b.local.HasFilter() {
 		t.Error("applied filter not cleared")
+	}
+}
+
+// The connection window's buttons are drawn like the menu bar's.
+func TestConnectionButtonsAreChips(t *testing.T) {
+	for _, mode := range []barMode{modeList, modeHistory, modeSave, modeReplace} {
+		a := connApp()
+		a.connBar.mode = mode
+		view := a.connBar.View(a.width)
+		if strings.Contains(ansi.Strip(view), "[ ") && mode != modeSave {
+			t.Errorf("mode %v still draws brackets", mode)
+		}
+		want := pill(colorMuted, "Back (esc)")
+		if mode == modeReplace {
+			want = pill(colorMuted, "Back (n)")
+		}
+		if !strings.Contains(view, want) {
+			t.Errorf("mode %v lacks the chip %q", mode, ansi.Strip(want))
+		}
 	}
 }
