@@ -26,12 +26,12 @@ var (
 	right    = tea.KeyPressMsg{Code: tea.KeyRight}
 )
 
-// Tab order must match the visual layout (Protocol, Host, Port, User, Pass):
+// Tab order must match the visual layout (Protocol, Host, Port, User, Pass, ...):
 // it used to follow the field enum's declaration order instead, so tabbing
 // from Host skipped over the visually-adjacent Port field.
 func TestTabFollowsVisualOrder(t *testing.T) {
 	bar := NewConnectionBar()
-	want := []connField{fieldHost, fieldPort, fieldUser, fieldPass, fieldKey, fieldProtocol}
+	want := []connField{fieldHost, fieldPort, fieldUser, fieldPass, fieldKey, fieldRemoteDir, fieldLocalDir, fieldProtocol}
 
 	bar, _ = bar.Update(tab) // off the protocol field, onto Host
 	for i, field := range want {

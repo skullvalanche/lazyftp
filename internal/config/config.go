@@ -21,6 +21,10 @@ type Connection struct {
 
 	// A path, not a secret: the key stays where it is.
 	IdentityFile string `toml:"identity_file,omitempty"`
+
+	// Where the panels open once connected. Empty leaves each as it would be.
+	RemoteDir string `toml:"remote_dir,omitempty"`
+	LocalDir  string `toml:"local_dir,omitempty"`
 }
 
 type Config struct {
@@ -117,9 +121,14 @@ func inConfigDir(name string) (string, error) {
 func Push(list []Connection, c Connection, max int) []Connection {
 	c.Name = ""
 	out := []Connection{c}
+	// Changing where the panels open does not make it another server.
+	server := func(c Connection) Connection {
+		c.Name, c.RemoteDir, c.LocalDir = "", "", ""
+		return c
+	}
 	for _, x := range list {
 		x.Name = ""
-		if x != c && len(out) < max {
+		if server(x) != server(c) && len(out) < max {
 			out = append(out, x)
 		}
 	}

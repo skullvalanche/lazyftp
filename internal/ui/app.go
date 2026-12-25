@@ -127,9 +127,12 @@ type connectedMsg struct {
 	user     string
 	protocol client.Protocol
 
-	// dir is where the Remote panel opens; note is what the Log says when the
-	// server could not tell and dir is the root.
+	// dir is where the Remote panel opens; note is what the Log says when that
+	// is not where it was meant to be, one line each.
 	dir, note string
+
+	// The folders the connection asked for, as typed, to be remembered.
+	remoteDir, localDir string
 }
 
 // reply is buffered so answering never blocks the update loop.
@@ -1002,7 +1005,11 @@ func (a App) handleConnect(msg ConnectMsg) (App, tea.Cmd) {
 			return connectFailedMsg{seq: seq, err: err}
 		}
 		dir, note := remoteStartDir(c)
-		return connectedMsg{seq: seq, client: c, host: msg.Host, port: port, identity: msg.Identity, addr: addr, user: msg.User, protocol: msg.Protocol, dir: dir, note: note}
+		dir, missing := configuredRemoteDir(c, msg.RemoteDir, dir)
+		if missing != "" {
+			note = strings.TrimPrefix(note+"\n"+missing, "\n")
+		}
+		return connectedMsg{remoteDir: msg.RemoteDir, localDir: msg.LocalDir, seq: seq, client: c, host: msg.Host, port: port, identity: msg.Identity, addr: addr, user: msg.User, protocol: msg.Protocol, dir: dir, note: note}
 	}
 
 	// The spinner keeps the update loop turning, which advances the elapsed time
@@ -1103,10 +1110,12 @@ func (a App) handleConnected(msg connectedMsg) (App, tea.Cmd) {
 	a.remote.canChmod = msg.protocol == client.SFTP
 	a.focus = focusLocal
 	if msg.note != "" {
-		a.log = a.log.Add(msg.note, LogInfo)
+		for _, line := range strings.Split(msg.note, "\n") {
+			a.log = a.log.Add(line, LogInfo)
+		}
 	}
 	a.log = a.log.Add("Connected to "+msg.addr, LogSuccess)
-	conn := config.Connection{Host: msg.host, User: msg.user, Port: msg.port, Protocol: msg.protocol.String(), IdentityFile: msg.identity}
+	conn := config.Connection{Host: msg.host, User: msg.user, Port: msg.port, Protocol: msg.protocol.String(), IdentityFile: msg.identity, RemoteDir: msg.remoteDir, LocalDir: msg.localDir}
 	a.connServer = conn
 	a = a.recordRecent(conn)
 	if c, ok := msg.client.(interface{ AuthMethod() string }); ok {
@@ -1114,7 +1123,11 @@ func (a App) handleConnected(msg connectedMsg) (App, tea.Cmd) {
 	}
 	a = a.offerPending()
 
-	return a, loadRemoteDir(msg.client, msg.dir)
+	load := loadRemoteDir(msg.client, msg.dir)
+	if msg.localDir != "" {
+		load = tea.Batch(load, loadLocalDir(configuredLocalDir(msg.localDir, a.local.path)))
+	}
+	return a, load
 }
 
 func (a App) handleConnectFailed(msg connectFailedMsg) (App, tea.Cmd) {

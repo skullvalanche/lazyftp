@@ -26,8 +26,14 @@ const (
 	fieldUser
 	fieldPass
 	fieldKey
+	fieldRemoteDir
+	fieldLocalDir
 	fieldCount
 )
+
+// fieldRows is the body line each field is on. Blank lines separate the
+// server, the credentials and the folders.
+var fieldRows = [fieldCount]int{0, 2, 3, 5, 6, 7, 9, 10}
 
 type ConnectionBar struct {
 	protocol client.Protocol
@@ -66,6 +72,16 @@ func NewConnectionBar() ConnectionBar {
 	keyFile.Placeholder = "optional, SFTP"
 	keyFile.SetWidth(32)
 
+	remoteDir := textinput.New()
+	remoteDir.Prompt = ""
+	remoteDir.Placeholder = "folder to open, optional"
+	remoteDir.SetWidth(32)
+
+	localDir := textinput.New()
+	localDir.Prompt = ""
+	localDir.Placeholder = "folder to open, optional"
+	localDir.SetWidth(32)
+
 	port := textinput.New()
 	port.Prompt = ""
 	port.SetWidth(8)
@@ -83,6 +99,9 @@ func NewConnectionBar() ConnectionBar {
 			fieldPass: pass,
 			fieldKey:  keyFile,
 			fieldPort: port,
+
+			fieldRemoteDir: remoteDir,
+			fieldLocalDir:  localDir,
 		},
 		focused: fieldProtocol,
 	}
@@ -249,18 +268,19 @@ func (c ConnectionBar) formLayout(maxWidth int) (body string, width int) {
 		return labelStyle.Render(label+":") + " " + ti.View()
 	}
 
-	fields := []string{
+	rows := [fieldCount]string{
 		labelStyle.Render("Protocol:") + " " + arrows,
-		"",
 		row("Host", c.inputs[fieldHost]),
-		"",
 		row("Port", c.inputs[fieldPort]),
-		"",
 		row("User", c.inputs[fieldUser]),
-		"",
 		row("Pass", c.inputs[fieldPass]),
-		"",
 		row("Key", c.inputs[fieldKey]),
+		row("Remote", c.inputs[fieldRemoteDir]),
+		row("Local", c.inputs[fieldLocalDir]),
+	}
+	fields := make([]string, fieldRows[fieldCount-1]+1)
+	for f, line := range fieldRows {
+		fields[line] = rows[f]
 	}
 
 	warned := ""
@@ -288,11 +308,10 @@ func (c ConnectionBar) focusFieldAt(x, y, termW, termH int) ConnectionBar {
 		y0 = 0
 	}
 
-	fields := []connField{fieldProtocol, fieldHost, fieldPort, fieldUser, fieldPass, fieldKey}
-	for i, f := range fields {
-		if y == y0+1+2*i && x >= x0 && x < x0+width {
+	for f, line := range fieldRows {
+		if y == y0+1+line && x >= x0 && x < x0+width {
 			c = c.blur()
-			c.focused = f
+			c.focused = connField(f)
 			return c.focus()
 		}
 	}
@@ -307,6 +326,9 @@ func (c ConnectionBar) connect() tea.Cmd {
 		Pass:     c.inputs[fieldPass].Value(),
 		Identity: c.inputs[fieldKey].Value(),
 		Port:     c.inputs[fieldPort].Value(),
+
+		RemoteDir: strings.TrimSpace(c.inputs[fieldRemoteDir].Value()),
+		LocalDir:  strings.TrimSpace(c.inputs[fieldLocalDir].Value()),
 	}
 	return func() tea.Msg { return msg }
 }
@@ -318,4 +340,6 @@ type ConnectMsg struct {
 	Pass     string
 	Identity string
 	Port     string
+
+	RemoteDir, LocalDir string
 }

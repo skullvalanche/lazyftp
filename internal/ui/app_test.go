@@ -19,6 +19,7 @@ import (
 	"github.com/MawCeron/lazyftp/internal/model"
 	"github.com/MawCeron/lazyftp/internal/shared"
 	"github.com/MawCeron/lazyftp/internal/transfer"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // stubClient stands in for a server. Only Disconnect is observed: abandoning an
@@ -628,8 +629,9 @@ func TestConnectionOverlayBlanksThePanels(t *testing.T) {
 	a.width, a.height = 80, 24
 	a.focus = focusConnectionBar
 
-	out := a.render()
-	if strings.Contains(out, "Local") || strings.Contains(out, "Remote") {
+	// The panels' titles; the dialog has fields of the same names.
+	out := ansi.Strip(a.render())
+	if strings.Contains(out, "─ Local ") || strings.Contains(out, "─ Remote ") {
 		t.Errorf("connection overlay should blank the panels behind it; render() = %q", out)
 	}
 }

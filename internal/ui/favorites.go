@@ -115,6 +115,8 @@ func (c ConnectionBar) current() config.Connection {
 		Protocol: c.protocol.String(),
 
 		IdentityFile: strings.TrimSpace(c.inputs[fieldKey].Value()),
+		RemoteDir:    strings.TrimSpace(c.inputs[fieldRemoteDir].Value()),
+		LocalDir:     strings.TrimSpace(c.inputs[fieldLocalDir].Value()),
 	}
 }
 
@@ -127,6 +129,8 @@ func (c ConnectionBar) fill(f config.Connection) ConnectionBar {
 	pass, _ := config.Secret(f)
 	c.inputs[fieldPass].SetValue(pass)
 	c.inputs[fieldKey].SetValue(f.IdentityFile)
+	c.inputs[fieldRemoteDir].SetValue(f.RemoteDir)
+	c.inputs[fieldLocalDir].SetValue(f.LocalDir)
 	c.mode = modeForm
 	c.focused = fieldPass
 	return c.showDefaultPort().focus()

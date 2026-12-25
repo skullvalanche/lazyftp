@@ -4,6 +4,10 @@ How to connect to a server with FTP, FTPS or SFTP, and how to reconnect to it la
 
 You can do all of this with the mouse: click a field or the protocol arrows. Connect, Favorites, Recent, Save and Close are in the Connection menu, which appears on the top bar while the dialog is open (`F10` or a click). In Favorites and Recent, click to select and double-click to connect. While a connection is being made, the status bar has a Cancel button.
 
+## Start folders
+
+The `Remote` and `Local` fields name the folders the two panels open once connected. Both are optional and are saved with favorites and in Recent. `Remote` may be absolute, or relative to the folder the server puts you in (`~` means that folder too). If the server will not list it, lazyftp opens the server's folder instead and the Log says why. `Local` may use `~` for your home directory; if it cannot be read, the Local panel stays where it was.
+
 ## Open the connection dialog
 
 Press `Ctrl+L`, or run `lazyftp` with no destination.

@@ -242,3 +242,13 @@ func TestTheWalkLimitsRoundTripAndAreOmittedWhenUnset(t *testing.T) {
 		}
 	}
 }
+
+// The same server with a new start folder is one history entry, the latest.
+func TestPushReplacesTheSameServerWithOtherDirs(t *testing.T) {
+	old, changed := conn, conn
+	old.RemoteDir, changed.RemoteDir, changed.LocalDir = "/a", "/b", "~/c"
+	list := Push(Push(nil, old, 5), changed, 5)
+	if len(list) != 1 || list[0].RemoteDir != "/b" || list[0].LocalDir != "~/c" {
+		t.Fatalf("got %+v", list)
+	}
+}

@@ -2,6 +2,9 @@ package ui
 
 import (
 	"fmt"
+	"os"
+	"path"
+	"path/filepath"
 	"strings"
 
 	"github.com/MawCeron/lazyftp/internal/client"
@@ -18,4 +21,37 @@ func remoteStartDir(c client.Client) (dir, note string) {
 		return "/", fmt.Sprintf("Could not read the server's working directory (%v); opening /", err)
 	}
 	return dir, ""
+}
+
+// configuredRemoteDir is the folder a connection asks for, or start when it
+// asks for none or the server will not list it. Relative paths and ~ are from
+// start.
+func configuredRemoteDir(c client.Client, want, start string) (dir, note string) {
+	if want == "" {
+		return start, ""
+	}
+	dir = want
+	if rest, ok := strings.CutPrefix(want, "~"); ok && (rest == "" || rest[0] == '/') {
+		dir = path.Join(start, rest)
+	} else if !strings.HasPrefix(want, "/") {
+		dir = path.Join(start, want)
+	}
+	if _, err := c.List(dir); err != nil {
+		return start, fmt.Sprintf("Could not open %s (%v); opening %s", dir, err, start)
+	}
+	return dir, ""
+}
+
+// configuredLocalDir resolves ~ to the home directory and a relative path
+// against from.
+func configuredLocalDir(want, from string) string {
+	if rest, ok := strings.CutPrefix(want, "~"); ok && (rest == "" || rest[0] == '/' || rest[0] == filepath.Separator) {
+		if home, err := os.UserHomeDir(); err == nil {
+			return filepath.Join(home, rest)
+		}
+	}
+	if filepath.IsAbs(want) {
+		return filepath.Clean(want)
+	}
+	return filepath.Join(from, want)
 }
