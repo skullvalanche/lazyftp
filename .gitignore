@@ -51,3 +51,6 @@ config.toml
 assets/demo-home/config.toml
 assets/demo/config.toml
 stfu_linux
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
