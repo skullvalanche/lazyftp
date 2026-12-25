@@ -6,6 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
+
 	tea "charm.land/bubbletea/v2"
 	"github.com/MawCeron/lazyftp/internal/shared"
 )
@@ -167,5 +170,37 @@ func TestTheLogNeverPassesOnControlCharacters(t *testing.T) {
 	}
 	if lines := strings.Split(strings.TrimSpace(file.String()), "\n"); len(lines) != 1 {
 		t.Errorf("a line break in the message made %d lines in the file: %q", len(lines), file.String())
+	}
+}
+
+func TestLongLogLinesWrapInsteadOfBeingCut(t *testing.T) {
+	msg := "Error connecting: " + strings.Repeat("word ", 20) + "/a/" + strings.Repeat("x", 90) + " the-end"
+	l := NewLogPanel(nil).SetSize(60, 20).Add(msg, LogError)
+
+	lines := strings.Split(ansi.Strip(l.renderEntries()), "\n")
+	var text strings.Builder
+	for i, line := range lines {
+		if w := lipgloss.Width(line); w > l.viewport.Width() {
+			t.Errorf("line %d is %d wide, over %d", i, w, l.viewport.Width())
+		}
+		if i > 0 && !strings.HasPrefix(line, strings.Repeat(" ", 21)) {
+			t.Errorf("line %d is not indented under the message: %q", i, line)
+		}
+		text.WriteString(strings.TrimSpace(line[min(21, len(line)):]))
+	}
+	got := strings.ReplaceAll(text.String(), " ", "")
+	if want := strings.ReplaceAll(msg, " ", ""); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestLogStaysAtTheBottomWhenResizedNarrower(t *testing.T) {
+	l := NewLogPanel(nil).SetSize(120, 6)
+	for range 10 {
+		l = l.Add(strings.Repeat("word ", 20), LogInfo)
+	}
+	l = l.SetSize(60, 6)
+	if !l.viewport.AtBottom() {
+		t.Error("the newest entry scrolled out of view")
 	}
 }

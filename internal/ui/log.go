@@ -10,7 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/MawCeron/lazyftp/internal/shared"
-	"github.com/mattn/go-runewidth"
+	"github.com/charmbracelet/x/ansi"
 )
 
 type LogLevel = shared.LogLevel
@@ -100,9 +100,15 @@ func (l LogPanel) SetSize(width, height int) LogPanel {
 	if contentHeight < 1 {
 		contentHeight = 1
 	}
+	// A narrower pane wraps onto more lines, which would leave the newest
+	// entry below the view.
+	atBottom := l.viewport.AtBottom()
 	l.viewport.SetWidth(innerWidth)
 	l.viewport.SetHeight(contentHeight)
 	l.viewport.SetContent(l.renderEntries())
+	if atBottom {
+		l.viewport.GotoBottom()
+	}
 	return l
 }
 
@@ -162,15 +168,15 @@ func renderLogEntry(e LogEntry, width int) string {
 
 	level := fmt.Sprintf("[%-5s]", levelNames[e.Level])
 
-	maxMsg := width - 21
-	if maxMsg < 1 {
-		maxMsg = 1
+	// The message starts 21 columns in, and so do the lines it wraps onto.
+	lines := strings.Split(ansi.Wrap(e.Message, max(1, width-21), " /"), "\n")
+	for i, line := range lines {
+		lines[i] = msgStyle.Render(line)
 	}
-	msg := runewidth.Truncate(e.Message, maxMsg, "...")
 
 	return fmt.Sprintf("  %s %s %s",
 		timeStyle.Render("["+timeStr+"]"),
 		levelStyle.Render(level),
-		msgStyle.Render(msg),
+		strings.Join(lines, "\n"+strings.Repeat(" ", 21)),
 	)
 }
