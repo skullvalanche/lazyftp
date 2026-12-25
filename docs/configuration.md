@@ -34,6 +34,7 @@ The destination can be a favorite, a `Host` from `~/.ssh/config`, `user@host`, `
 | `max_transfer_depth` | `64` | Folder levels a folder transfer may go down |
 | `max_transfer_entries` | `100000` | Files and folders a folder transfer may handle |
 | `max_transfer_bytes` | no limit | Total bytes a folder transfer may move. `0` or absent means no limit |
+| `tab_cycles_all` | `false` | `Tab` and `Shift+Tab` loop through all four panes. See [Keybindings](keybindings.md#tab-cycling-through-all-panes) |
 | `keys` | built-in keys | A table remapping any key. See [Keybindings](keybindings.md) |
 
 ```toml
@@ -42,6 +43,7 @@ max_transfers = 3
 max_transfer_depth = 64
 max_transfer_entries = 100000
 max_transfer_bytes = 10737418240  # 10 GB
+tab_cycles_all = true
 
 [keys]
 up = "u"   # go up was "- backspace h"

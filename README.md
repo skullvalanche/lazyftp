@@ -11,6 +11,14 @@ Restart lazyftp after a change; absent entries keep their defaults, and unknown 
 ### Pane focus cycling
 
 Set `tab_cycles_all = true` to make Tab and Shift+Tab cycle through all four panes (Local → Remote → Processes → Log) in a single loop, rather than staying within the Local/Remote and Log/Processes pairs. The default keeps the pair grouping.
+
+It goes at the top of `config.toml`, above any `[section]` header:
+
+```toml
+tab_cycles_all = true
+
+[keys]
+quit = "Q"
 ```
 
 Connecting, working with files, transfers, themes and troubleshooting each have a page in [docs/](docs/index.md).

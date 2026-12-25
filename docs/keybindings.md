@@ -15,6 +15,19 @@ sort_next = "x" # was "s"
 
 Restart lazyftp after a change; absent entries keep their defaults, and unknown names are ignored.
 
+### Tab cycling through all panes
+
+By default `Tab` stays within a pair (Local/Remote or Log/Processes) and `Shift+Tab` jumps between the pairs. Set `tab_cycles_all` to make `Tab` loop through Local → Remote → Processes → Log, and `Shift+Tab` loop backwards.
+
+It is a top-level setting, not a key name, so it goes above `[keys]` and any other `[section]` header. Anywhere else it is silently ignored.
+
+```toml
+tab_cycles_all = true
+
+[keys]
+quit = "Q"
+```
+
 ### Names
 
 The names below are the ones you can override.
@@ -23,7 +36,6 @@ Anywhere:
 
 | Name | Default | What it does |
 |------|---------|--------------|
-| `tab_cycles_all` | `false` | When true, `Tab` and `Shift+Tab` cycle through all four panes in a single loop (Local → Remote → Processes → Log) rather than staying within the Local/Remote and Log/Processes pairs. |
 | `quit` | `q` `Q` | Quit. Asks first if transfers are running |
 | `help` | `?` | Open the help screen |
 | `connect` | `Ctrl+L` | Open the connection dialog |
