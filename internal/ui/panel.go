@@ -624,60 +624,19 @@ func (p Panel) Update(msg tea.Msg) (Panel, tea.Cmd) {
 			switch {
 
 			case key.Matches(msg, keyJump):
-				p.jumping = true
-				p.jumpInput.SetValue("")
-				p.jumpInput.Focus()
-				return p, nil
+				return p.startJump()
 
 			case key.Matches(msg, keyMkdir):
-				p.creatingDir = true
-				p.createInput.SetValue("")
-				p.createInput.Focus()
-				return p, nil
+				return p.startMkdir()
 
 			case key.Matches(msg, keyRename):
-				item, ok := p.list.SelectedItem().(fileItem)
-				if !ok {
-					return p, nil
-				}
-				p.renaming = true
-				p.renamingName = item.file.Name
-				p.renameInput.SetValue(item.file.Name)
-				p.renameInput.CursorEnd()
-				p.renameInput.Focus()
-				return p, nil
+				return p.startRename()
 
 			case key.Matches(msg, keyChmod) && !p.local:
-				if !p.canChmod {
-					return p, logCmd("permissions can only be changed over SFTP", LogError)
-				}
-				item, ok := p.list.SelectedItem().(fileItem)
-				if !ok {
-					return p, nil
-				}
-				p.chmodTargets, p.chmodKeep = nil, nil
-				for _, f := range p.selectedFiles() {
-					p.chmodTargets = append(p.chmodTargets, p.childPath(f.Name))
-					p.chmodKeep = append(p.chmodKeep, f.Mode&specialBits)
-				}
-				p.chmodding = true
-				prefill := ""
-				if item.file.Mode != 0 {
-					prefill = fmt.Sprintf("%03o", item.file.Mode.Perm())
-				}
-				p.chmodInput.SetValue(prefill)
-				p.chmodInput.CursorEnd()
-				p.chmodInput.Focus()
-				return p, nil
+				return p.startChmod()
 
 			case key.Matches(msg, keyDelete):
-				files := p.selectedFiles()
-				if len(files) == 0 {
-					return p, nil
-				}
-				p.deleting = true
-				p.deletingFiles = files
-				return p, nil
+				return p.startDelete()
 
 			case key.Matches(msg, keyOpen):
 				// keyOpen binds both "enter" and "l" so h/l never falls through
@@ -690,46 +649,22 @@ func (p Panel) Update(msg tea.Msg) (Panel, tea.Cmd) {
 				return p, p.goUp()
 
 			case key.Matches(msg, keyRefresh):
-				panel, path := p.title, p.path
-				return p, func() tea.Msg {
-					return NavigateMsg{Panel: panel, Path: path}
-				}
+				return p.refresh()
 
 			case key.Matches(msg, keyMark):
-				item, ok := p.list.SelectedItem().(fileItem)
-				if !ok {
-					return p, nil
-				}
-				name := item.file.Name
-				p.marked[name] = !p.marked[name]
-				if !p.marked[name] {
-					delete(p.marked, name)
-				}
-				p.list.SetDelegate(fileDelegate{marked: p.marked})
-				return p, nil
+				return p.toggleMark()
 
 			case key.Matches(msg, keyTransfer):
-				files := p.selectedFiles()
-				if len(files) == 0 {
-					return p, nil
-				}
-				panel := p.title
-				return p, func() tea.Msg {
-					return TransferMsg{SourcePanel: panel, Files: files}
-				}
+				return p.transferSelected()
 
 			case key.Matches(msg, keySortNext):
-				p.sortBy = p.sortBy.next()
-				p.sortDesc = false
-				return p.resort()
+				return p.nextSort()
 
 			case key.Matches(msg, keySortFlip):
-				p.sortDesc = !p.sortDesc
-				return p.resort()
+				return p.flipSort()
 
 			case key.Matches(msg, keyToggleHidden):
-				p.showHidden = !p.showHidden
-				return p.resort()
+				return p.toggleHidden()
 			}
 		}
 	}
