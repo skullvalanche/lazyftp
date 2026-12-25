@@ -266,15 +266,16 @@ func TestGlobalKeysDoNotReachThroughAnOpenJumpInput(t *testing.T) {
 func TestStatusLineReflectsConnectionState(t *testing.T) {
 	a := NewApp(nil, false, nil, "dev", false)
 	a.width = 80
+	a.focus = focusLocal
 
-	if got := a.statusLine(); !strings.Contains(got, "OFFLINE") {
-		t.Errorf("idle statusLine() = %q, want it to mention not being connected", got)
+	if got := a.statusBarView(); !strings.Contains(got, "OFFLINE") {
+		t.Errorf("idle statusBarView() = %q, want it to mention not being connected", got)
 	}
 
 	a.connecting = true
 	a.connectStart = time.Now()
-	if got := a.statusLine(); !strings.Contains(got, "CONNECTING") {
-		t.Errorf("connecting statusLine() = %q, want it to mention connecting", got)
+	if got := a.statusBarView(); !strings.Contains(got, "CONNECTING") {
+		t.Errorf("connecting statusBarView() = %q, want it to mention connecting", got)
 	}
 
 	a.connecting = false
@@ -282,10 +283,10 @@ func TestStatusLineReflectsConnectionState(t *testing.T) {
 	a.connUser = "admin"
 	a.connAddr = "ftp.example.com:21"
 	a.connProtocol = client.FTP
-	got := a.statusLine()
+	got := a.statusBarView()
 	for _, want := range []string{"admin", "ftp.example.com:21", "FTP"} {
 		if !strings.Contains(got, want) {
-			t.Errorf("connected statusLine() = %q, want it to contain %q", got, want)
+			t.Errorf("connected statusBarView() = %q, want it to contain %q", got, want)
 		}
 	}
 }
@@ -293,16 +294,17 @@ func TestStatusLineReflectsConnectionState(t *testing.T) {
 func TestStatusLineShowsMarkedCountOnlyWhenSomethingIsMarked(t *testing.T) {
 	a := NewApp(nil, false, nil, "dev", false)
 	a.width = 80
+	a.focus = focusLocal
 
-	if got := a.statusLine(); strings.Contains(got, "MARKED") {
-		t.Errorf("nothing marked: statusLine() = %q, want no marked-count pill", got)
+	if got := a.statusBarView(); strings.Contains(got, "MARKED") {
+		t.Errorf("nothing marked: statusBarView() = %q, want no marked-count pill", got)
 	}
 
 	a.local, _ = a.local.WithFiles([]model.FileInfo{{Name: "a.txt"}}, "/tmp")
 	a.local, _ = a.local.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 
-	if got := a.statusLine(); !strings.Contains(got, "1 MARKED") {
-		t.Errorf("one file marked: statusLine() = %q, want a 1 MARKED pill", got)
+	if got := a.statusBarView(); !strings.Contains(got, "1 MARKED") {
+		t.Errorf("one file marked: statusBarView() = %q, want a 1 MARKED pill", got)
 	}
 }
 
@@ -323,28 +325,12 @@ func TestCenterPadding(t *testing.T) {
 	}
 }
 
-func TestFooterAnchorsAppIdentityRegardlessOfFocus(t *testing.T) {
+func TestMenuBarCarriesAppIdentity(t *testing.T) {
 	a := NewApp(nil, false, nil, "1.2.3", false)
 	a.width = 100
-
-	firstHint := map[focus]string{
-		focusLocal:         "l/enter",
-		focusRemote:        "l/enter",
-		focusConnectionBar: "connect",
-	}
-
-	for _, focus := range []focus{focusLocal, focusRemote, focusConnectionBar} {
-		a.focus = focus
-		got := a.hintsView()
-		if !strings.Contains(got, "lazyftp") || !strings.Contains(got, "1.2.3") {
-			t.Errorf("focus %d: hintsView() = %q, want both identity pills", focus, got)
-		}
-		if strings.Index(got, "lazyftp") > strings.Index(got, "1.2.3") {
-			t.Errorf("focus %d: hintsView() = %q, want lazyftp before the version", focus, got)
-		}
-		if strings.Index(got, "1.2.3") > strings.Index(got, firstHint[focus]) {
-			t.Errorf("focus %d: hintsView() = %q, want the identity pills before the key hints", focus, got)
-		}
+	got := a.menuBarView()
+	if !strings.Contains(got, "lazyftp") || !strings.Contains(got, "1.2.3") {
+		t.Errorf("menuBarView() = %q, want both identity pills", got)
 	}
 }
 

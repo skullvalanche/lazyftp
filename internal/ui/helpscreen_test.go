@@ -121,7 +121,7 @@ func TestHelpIsWrappedToTheBoxNotClipped(t *testing.T) {
 func TestHelpFooterListsTheScrollKeys(t *testing.T) {
 	a := helpApp(120, 30)
 	a.helpOpen = true
-	got := a.hintsView()
+	got := a.statusBarView()
 	for _, want := range []string{"close", "up", "down"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("footer %q is missing %q", got, want)

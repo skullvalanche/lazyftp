@@ -198,12 +198,8 @@ func (k footerKeyMap) ShortHelp() []key.Binding {
 		return []key.Binding{keyReplaceOK, keyBack}
 	case k.focus == focusConnectionBar:
 		return []key.Binding{keySubmit, keyFavorites, keyHistory, keySaveFavorite, keyCancelConnection}
-	case k.focus == focusLog || k.focus == focusProcesses:
-		up, down, pageUp, pageDown := scrollKeys()
-		return []key.Binding{up, down, pageUp, pageDown, keySwitch}
-	default:
-		return []key.Binding{keyOpen, keyUp, keyMark, keyTransfer, keyHelp}
 	}
+	return nil
 }
 
 func (footerKeyMap) FullHelp() [][]key.Binding { return nil }

@@ -249,7 +249,7 @@ func TestFooterFollowsTheDialogMode(t *testing.T) {
 	a.focus = focusConnectionBar
 	for mode, want := range map[barMode]string{modeList: "edit", modeHistory: "edit", modeSave: "password", modeReplace: "replace"} {
 		a.connBar.mode = mode
-		got := a.hintsView()
+		got := a.statusBarView()
 		if !strings.Contains(got, want) || strings.Contains(got, "close") {
 			t.Errorf("mode %d: footer %q, want %q and no \"close\"", mode, got, want)
 		}
@@ -390,7 +390,7 @@ func TestDialogsDoNotRepeatTheFooterKeys(t *testing.T) {
 	}
 	a := NewApp(nil, false, nil, "dev", false)
 	a.width, a.focus = 120, focusConnectionBar
-	got := a.hintsView()
+	got := a.statusBarView()
 	for _, want := range []string{"connect", "favorites", "recent", "save", "close"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("form footer %q is missing %q", got, want)

@@ -151,11 +151,11 @@ func TestTheFooterShowsTheCancelDialogKeys(t *testing.T) {
 	a, _, _ := withHeldUpload(t)
 	a.width = 120
 	a, _ = pressAll(a, keyMsg("c"))
-	if got := a.hintsView(); !strings.Contains(got, "cancel it") || !strings.Contains(got, "close") {
+	if got := a.statusBarView(); !strings.Contains(got, "cancel it") || !strings.Contains(got, "close") {
 		t.Errorf("list footer %q", got)
 	}
 	a, _ = pressAll(a, enter)
-	if got := a.hintsView(); !strings.Contains(got, "yes, cancel") || !strings.Contains(got, "back") {
+	if got := a.statusBarView(); !strings.Contains(got, "yes, cancel") || !strings.Contains(got, "back") {
 		t.Errorf("confirmation footer %q", got)
 	}
 }

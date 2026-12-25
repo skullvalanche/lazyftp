@@ -244,7 +244,7 @@ func TestTheStatusLineWarnsWhileConnectingOverPlainFTPOnly(t *testing.T) {
 		a.width = 120
 		a.connecting, a.connProtocol = true, tc.protocol
 
-		if got := strings.Contains(a.statusLine(), "not encrypted"); got != tc.warns {
+		if got := strings.Contains(a.statusBarView(), "not encrypted"); got != tc.warns {
 			t.Errorf("%s: warning shown = %v, want %v", tc.protocol, got, tc.warns)
 		}
 	}

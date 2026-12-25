@@ -739,14 +739,14 @@ func (a App) render() string {
 	_, panelH, bottomH := a.heights()
 	panelW := a.panelWidth()
 
-	status := a.statusLine()
-	hints := a.hintsView()
+	menuBar := a.menuBarView()
+	status := a.statusBarView()
 
 	// The connection dialog and the help screen are both fixed-size overlays,
 	// not a mode any panel needs to stay visible under: blanking them avoids
 	// the overlay cutting their text off mid-word wherever it overlaps.
 	if a.focus == focusConnectionBar || a.helpOpen {
-		base := lipgloss.JoinVertical(lipgloss.Left, status, blankArea(a.width, panelH), blankArea(a.width, bottomH), hints)
+		base := lipgloss.JoinVertical(lipgloss.Left, menuBar, blankArea(a.width, panelH), blankArea(a.width, bottomH), status)
 		// A connection waits on this question, and the dialog is where every
 		// connection starts, so it has to win over the dialog.
 		if a.quit != nil {
@@ -814,7 +814,7 @@ func (a App) render() string {
 		bottom = lipgloss.JoinHorizontal(lipgloss.Top, processesView, logView)
 	}
 
-	base := lipgloss.JoinVertical(lipgloss.Left, status, panels, bottom, hints)
+	base := lipgloss.JoinVertical(lipgloss.Left, menuBar, panels, bottom, status)
 
 	// Unlike the help screen and connection dialog, this composites straight
 	// onto the real, already-rendered view instead of a blanked canvas: it's
@@ -889,53 +889,6 @@ func (a App) withOverlay(base, overlay string) string {
 	return lipgloss.NewCompositor(bg, fg).Render()
 }
 
-// statusLine is a segmented bar, lualine/airline-style: a colored pill for
-// the connection state, detail text centered in the plain space next to it,
-// and a pill on the far right for the marked-file count -- visible nowhere
-// else short of opening Processes or counting checkmarks by eye -- whenever
-// there is one.
-func (a App) statusLine() string {
-	bar := lipgloss.NewStyle().Background(colorBarBg)
-	detailStyle := bar.Foreground(colorMuted)
-
-	var rightPill string
-	if marked := len(a.local.markedFiles()) + len(a.remote.markedFiles()); marked > 0 {
-		rightPill = pill(colorMarked, fmt.Sprintf("%d MARKED", marked))
-	}
-
-	var leftPill, detail string
-	switch {
-	case a.connecting:
-		elapsed := time.Since(a.connectStart).Truncate(100 * time.Millisecond)
-		leftPill = pill(colorAccent, a.spinner.View()+" CONNECTING")
-		detail = detailStyle.Render(elapsed.String())
-		if a.connProtocol == client.FTP {
-			detail += detailStyle.Foreground(colorError).Render("   plain FTP: not encrypted")
-		}
-
-	case a.connected:
-		who := fmt.Sprintf("%s@%s", a.connUser, a.connAddr)
-		leftPill = pill(colorSuccess, a.connProtocol.String())
-		detail = detailStyle.Foreground(colorPrimary).Render(who)
-		// Only when there is room: the footer is capped at five keys, so the
-		// status line is where this one lives.
-		hinted := detail + detailStyle.Render("   Ctrl+X to disconnect")
-		if lipgloss.Width(leftPill)+lipgloss.Width(hinted)+lipgloss.Width(rightPill) < a.width {
-			detail = hinted
-		}
-
-	default:
-		leftPill = pill(colorMuted, "OFFLINE")
-		detail = detailStyle.Render("Ctrl+L to connect")
-	}
-
-	plainWidth := a.width - lipgloss.Width(leftPill) - lipgloss.Width(rightPill)
-	leftPad, rightPad := centerPadding(plainWidth, lipgloss.Width(detail))
-	plain := bar.Render(strings.Repeat(" ", leftPad)) + detail + bar.Render(strings.Repeat(" ", rightPad))
-
-	return leftPill + plain + rightPill
-}
-
 // centerPadding splits the slack in a span of the given width around
 // content contentWidth cells wide, clamped to zero if the content doesn't
 // fit at all.
@@ -946,47 +899,6 @@ func centerPadding(width, contentWidth int) (left, right int) {
 	}
 	left = slack / 2
 	return left, slack - left
-}
-
-// hintsView anchors the app's identity at the left edge, then fills the rest
-// of the bar with the same bindings keys.go declares for the help screen,
-// trimmed to what's actionable from here -- see footerKeyMap.ShortHelp.
-// Leading with the pills means whatever renderHints doesn't use of its width
-// budget (it drops a whole hint rather than show one partially) falls off
-// the right edge as ordinary trailing space, not a gap stranded between two
-// fixed pieces of content.
-func (a App) hintsView() string {
-	identity := pill(colorAccent, "lazyftp") + pill(colorMuted, a.version)
-	gap := lipgloss.NewStyle().Background(colorBarBg).Render("  ")
-	leadWidth := lipgloss.Width(identity) + lipgloss.Width(gap)
-
-	var jumping, creatingDir, renaming, chmodding, deleting bool
-	if p := a.focusedPanel(); p != nil {
-		jumping, creatingDir, renaming, chmodding, deleting = p.jumping, p.creatingDir, p.renaming, p.chmodding, p.deleting
-	}
-
-	km := footerKeyMap{
-		focus:        a.focus,
-		pending:      a.pending != nil,
-		quitting:     a.quit != nil,
-		stopping:     a.quit != nil && a.quit.stopping,
-		cancelling:   a.cancelling != nil,
-		confirming:   a.cancelling != nil && a.cancelling.confirm.ID != 0,
-		connecting:   a.connecting,
-		helpOpen:     a.helpOpen,
-		fileInfoOpen: a.fileInfoOpen,
-		hostKey:      a.hostKey != nil,
-		conflict:     a.conflictKeys(),
-		barMode:      a.connBar.mode,
-		jumping:      jumping,
-		creatingDir:  creatingDir,
-		renaming:     renaming,
-		chmodding:    chmodding,
-		deleting:     deleting,
-	}
-	hints := renderHints(km.ShortHelp(), a.width-leadWidth)
-
-	return composeBar(colorBarBg, a.width, identity+gap+hints, "")
 }
 
 // renderHints lays out bindings as "key desc" pairs, hand-composed instead

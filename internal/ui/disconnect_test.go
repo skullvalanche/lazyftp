@@ -72,8 +72,8 @@ func TestCtrlXDisconnectsAndLeavesTheAppOffline(t *testing.T) {
 	if got := lastLog(a); got != "Disconnected from nas.lan:21" {
 		t.Errorf("log %q", got)
 	}
-	if !strings.Contains(a.statusLine(), "OFFLINE") {
-		t.Errorf("status line %q", a.statusLine())
+	if !strings.Contains(a.statusBarView(), "OFFLINE") {
+		t.Errorf("status line %q", a.statusBarView())
 	}
 }
 
@@ -161,18 +161,6 @@ func TestCtrlXDoesNothingWhileOffline(t *testing.T) {
 	got, _ := a.Update(ctrlX)
 	if len(got.(App).log.entries) != before {
 		t.Fatal("logged a disconnect that never happened")
-	}
-}
-
-func TestStatusLineHintsTheDisconnectKeyOnlyWhenItFits(t *testing.T) {
-	a := connectedTo(&stubClient{}, nil)
-	a.width = 100
-	if !strings.Contains(a.statusLine(), "Ctrl+X") {
-		t.Error("no hint on a wide terminal")
-	}
-	a.width = 40
-	if strings.Contains(a.statusLine(), "Ctrl+X") {
-		t.Error("hint crowded a narrow status line")
 	}
 }
 

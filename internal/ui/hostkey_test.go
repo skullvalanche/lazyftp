@@ -42,7 +42,7 @@ func TestTheFooterOffersTheAnswerKeysWhileConnecting(t *testing.T) {
 	a.connecting = true
 	a.hostKey = pendingHostKey()
 
-	got := a.hintsView()
+	got := a.statusBarView()
 	if !strings.Contains(got, "trust host") || strings.Contains(got, "abandon") {
 		t.Errorf("footer %q should offer y and n, not \"esc abandon\"", got)
 	}
