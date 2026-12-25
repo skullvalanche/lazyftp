@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/MawCeron/lazyftp/internal/client"
 	"github.com/MawCeron/lazyftp/internal/config"
@@ -43,9 +44,9 @@ func TestThePendingDialogListsWhatWasOutstanding(t *testing.T) {
 	}
 	entries[1].Direction = "download"
 
-	view := pendingDialog{jobs: entries}.View(100)
+	view := ansi.Strip(pendingDialog{jobs: entries}.View(100))
 
-	for _, want := range []string{"7 transfers", "a.bin", "e.bin", "2 more", "Enter", "re-queue", "discard", "later"} {
+	for _, want := range []string{"7 transfers", "a.bin", "e.bin", "2 more", "Re-queue (enter)", "Discard (d)", "Later (esc)"} {
 		if !strings.Contains(view, want) {
 			t.Errorf("the dialog lacks %q:\n%s", want, view)
 		}

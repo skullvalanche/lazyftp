@@ -40,7 +40,7 @@ func (d pendingDialog) View(maxWidth int) string {
 	if more := len(d.jobs) - pendingShown; more > 0 {
 		lines = append(lines, fmt.Sprintf("...and %d more", more))
 	}
-	lines = append(lines, "", "Enter re-queue   d discard   Esc later")
+	lines = append(lines, "", buttonRow(pendingButtons(), modalContentWidth(pendingContentWidth, maxWidth)))
 	return modalBox("Pending transfers", text.Render(strings.Join(lines, "\n")), maxWidth)
 }
 

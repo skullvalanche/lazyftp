@@ -30,6 +30,8 @@ func fileInfoView(file model.FileInfo, maxWidth int) string {
 		"",
 		labelStyle.Render("Size:     ") + valueStyle.Render(fmt.Sprintf("%s (%d bytes)", shared.FormatSize(file.Size), file.Size)),
 		labelStyle.Render("Modified: ") + valueStyle.Render(file.ModTime.Format("2006-01-02 15:04:05")),
+		"",
+		buttonRow(fileInfoButtons(), contentWidth),
 	}
 	body := strings.Join(lines, "\n")
 

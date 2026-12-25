@@ -21,6 +21,8 @@ func hostKeyView(m hostKeyPromptMsg, maxWidth int) string {
 		labelStyle.Render("Key type:    ") + m.keyType,
 		labelStyle.Render("Fingerprint:"),
 		valueStyle.Render(m.fingerprint),
+		"",
+		buttonRow(hostKeyButtons(), contentWidth),
 	}, "\n")
 
 	return modalBox("Unknown Host", body, maxWidth)

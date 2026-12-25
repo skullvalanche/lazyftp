@@ -32,7 +32,7 @@ func helpScreenLayout(maxWidth, maxHeight int) (width, height int, lines []strin
 	contentWidth := max(borderInteriorWidth(width), 1)
 	wrapped := lipgloss.NewStyle().Width(contentWidth).Render(body)
 	lines = strings.Split(wrapped, "\n")
-	height = min(len(lines)+2, max(maxHeight, 3))
+	height = min(len(lines)+3, max(maxHeight, 4))
 	return width, height, lines
 }
 
@@ -40,17 +40,18 @@ func helpScreenLayout(maxWidth, maxHeight int) (width, height int, lines []strin
 // fits.
 func helpScrollMax(maxWidth, maxHeight int) int {
 	_, height, lines := helpScreenLayout(maxWidth, maxHeight)
-	return max(0, len(lines)-(height-2))
+	return max(0, len(lines)-(height-3))
 }
 
 func helpScreenView(maxWidth, maxHeight, offset int) string {
 	width, height, lines := helpScreenLayout(maxWidth, maxHeight)
-	visible := height - 2
+	visible := height - 3 // the borders and the button
 	offset = max(0, min(offset, len(lines)-visible))
 
 	title := "Help"
 	if len(lines) > visible {
 		title = fmt.Sprintf("Help %d%%", (offset+visible)*100/len(lines))
 	}
-	return borderWithTitle(strings.Join(lines[offset:offset+visible], "\n"), title, width, height, colorAccent)
+	body := strings.Join(lines[offset:offset+visible], "\n") + "\n" + buttonRow(helpButtons(), borderInteriorWidth(width))
+	return borderWithTitle(body, title, width, height, colorAccent)
 }

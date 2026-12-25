@@ -34,16 +34,18 @@ func (d quitDialog) View(maxWidth int) string {
 		if d.n == 1 {
 			noun = "transfer"
 		}
-		return modalBox("Quit", text.Render(fmt.Sprintf("Stopping %d %s...   (Ctrl+C quits now)", d.n, noun)), maxWidth)
+		body := fmt.Sprintf("Stopping %d %s...", d.n, noun) + "\n\n" + buttonRow(d.buttons(), modalContentWidth(quitContentWidth, maxWidth))
+		return modalBox("Quit", text.Render(body), maxWidth)
 	}
 	if d.n == 0 {
-		return modalBox("Quit", text.Render("No transfers are running.\n\nEnter quit   Esc stay"), maxWidth)
+		body := "No transfers are running.\n\n" + buttonRow(d.buttons(), modalContentWidth(quitContentWidth, maxWidth))
+		return modalBox("Quit", text.Render(body), maxWidth)
 	}
 	count, effect := fmt.Sprintf("%d transfers are running or queued.", d.n), "Quitting cancels them and deletes their partial files."
 	if d.n == 1 {
 		count, effect = "1 transfer is running or queued.", "Quitting cancels it and deletes its partial file."
 	}
-	return modalBox("Quit", text.Render(strings.Join([]string{count, effect, "", "Enter quit   Esc stay"}, "\n")), maxWidth)
+	return modalBox("Quit", text.Render(strings.Join([]string{count, effect, "", buttonRow(d.buttons(), modalContentWidth(quitContentWidth, maxWidth))}, "\n")), maxWidth)
 }
 
 // refreshQuitDialog keeps the count of the question on screen current, and

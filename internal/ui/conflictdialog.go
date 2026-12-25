@@ -150,14 +150,24 @@ func (d conflictDialog) View(maxWidth int) string {
 	}
 	room := inner - runewidth.StringWidth(fmt.Sprintf(format, ""))
 	body := fmt.Sprintf(format, runewidth.Truncate(printable(name), room, "..."))
-	if left := len(d.collide) - d.at; left > 1 {
-		box := "[ ]"
-		if d.all {
-			box = "[x]"
-		}
-		body += fmt.Sprintf("\n\n%s apply to all %d", box, left)
+	if box := d.box(); box != "" {
+		body += "\n\n" + box
 	}
+	body += "\n\n" + buttonRow(conflictButtons(d.keys()), inner)
 	return dialogBox(title, body, width)
+}
+
+// box is the "apply to all" line, empty when there is only one left to answer.
+func (d conflictDialog) box() string {
+	left := len(d.collide) - d.at
+	if left <= 1 {
+		return ""
+	}
+	mark := "[ ]"
+	if d.all {
+		mark = "[x]"
+	}
+	return fmt.Sprintf("%s apply to all %d", mark, left)
 }
 
 // keys are the answers the question takes, for the footer.
@@ -195,14 +205,21 @@ func conflictPromptView(q transfer.ConflictMsg, all bool, maxWidth int) string {
 	}
 	room := inner - runewidth.StringWidth(fmt.Sprintf(format, ""))
 	body := fmt.Sprintf(format, runewidth.Truncate(printable(q.Path), room, "..."))
-	if q.InFolder {
-		box := "[ ]"
-		if all {
-			box = "[x]"
-		}
-		body += "\n\n" + box + " apply to the rest of this folder"
+	if box := conflictPromptBox(q, all); box != "" {
+		body += "\n\n" + box
 	}
+	body += "\n\n" + buttonRow(conflictButtons(conflictPromptKeys(q)), inner)
 	return dialogBox(title, body, width)
+}
+
+func conflictPromptBox(q transfer.ConflictMsg, all bool) string {
+	if !q.InFolder {
+		return ""
+	}
+	if all {
+		return "[x] apply to the rest of this folder"
+	}
+	return "[ ] apply to the rest of this folder"
 }
 
 func conflictPromptKeys(q transfer.ConflictMsg) []key.Binding {

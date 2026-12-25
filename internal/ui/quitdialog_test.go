@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/MawCeron/lazyftp/internal/model"
 	"github.com/MawCeron/lazyftp/internal/transfer"
+	"github.com/charmbracelet/x/ansi"
 )
 
 var (
@@ -76,22 +77,22 @@ func TestQWithNothingRunningStillQuits(t *testing.T) {
 }
 
 func TestTheQuitDialogCountsAndPluralises(t *testing.T) {
-	one := quitDialog{n: 1}.View(80)
-	for _, want := range []string{"1 transfer is running or queued.", "Quitting cancels it and deletes its partial file.", "Enter quit   Esc stay"} {
+	one := ansi.Strip(quitDialog{n: 1}.View(80))
+	for _, want := range []string{"1 transfer is running or queued.", "Quitting cancels it and deletes its partial file.", "[ Quit (enter) ] [ Stay (esc) ]"} {
 		if !strings.Contains(one, want) {
 			t.Errorf("the dialog for one transfer lacks %q:\n%s", want, one)
 		}
 	}
-	three := quitDialog{n: 3}.View(80)
+	three := ansi.Strip(quitDialog{n: 3}.View(80))
 	for _, want := range []string{"3 transfers are running or queued.", "Quitting cancels them and deletes their partial files."} {
 		if !strings.Contains(three, want) {
 			t.Errorf("the dialog for three transfers lacks %q:\n%s", want, three)
 		}
 	}
-	if got := (quitDialog{n: 1, stopping: true}).View(80); !strings.Contains(got, "Stopping 1 transfer...   (Ctrl+C quits now)") {
+	if got := (quitDialog{n: 1, stopping: true}).View(80); !strings.Contains(got, "Stopping 1 transfer...") {
 		t.Errorf("the stopping dialog reads:\n%s", got)
 	}
-	if got := (quitDialog{n: 2, stopping: true}).View(80); !strings.Contains(got, "Stopping 2 transfers...   (Ctrl+C quits now)") {
+	if got := (quitDialog{n: 2, stopping: true}).View(80); !strings.Contains(got, "Stopping 2 transfers...") {
 		t.Errorf("the stopping dialog reads:\n%s", got)
 	}
 }
@@ -275,7 +276,7 @@ func TestTheQuitDialogFollowsTheCountOfTransfers(t *testing.T) {
 	close(c.release)
 	waitUntilIdle(t, m)
 	a, _ = pressAll(a, nothingMsg{})
-	if view := a.quit.View(80); !strings.Contains(view, "No transfers are running.") || !strings.Contains(view, "Enter quit   Esc stay") {
+	if view := ansi.Strip(a.quit.View(80)); !strings.Contains(view, "No transfers are running.") || !strings.Contains(view, "[ Quit (enter) ] [ Stay (esc) ]") {
 		t.Fatalf("with nothing left the dialog reads:\n%s", view)
 	}
 }

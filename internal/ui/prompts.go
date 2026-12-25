@@ -70,6 +70,6 @@ func (p Panel) promptView(maxWidth int) (string, bool) {
 	default:
 		return "", false
 	}
-	body = lipgloss.NewStyle().Width(width).Render(body)
+	body = lipgloss.NewStyle().Width(width).Render(body + "\n\n" + buttonRow(p.promptButtons(), width))
 	return dialogBox(title+" — "+p.title, body, borderOuterWidth(width)), true
 }

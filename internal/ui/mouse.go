@@ -63,7 +63,17 @@ func (a *App) filePanel(pane focus) *Panel {
 }
 
 func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
-	if m.Button != tea.MouseLeft || a.dialogOpen() {
+	if m.Button != tea.MouseLeft {
+		return a, nil
+	}
+	// A terminal too small to draw the dialog has no buttons to hit.
+	if view, buttons, ok := a.activeDialog(); ok && !a.tooSmall() {
+		if b, hit := a.buttonAt(view, buttons, m.X, m.Y); hit {
+			a.lastClick = rowClick{}
+			return a.Update(b.press)
+		}
+	}
+	if a.dialogOpen() {
 		return a, nil
 	}
 	if next, cmd, handled := a.handleMenuClick(m); handled {
@@ -117,6 +127,17 @@ func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 
 // handleWheel scrolls the pane under the pointer, leaving the focus where it is.
 func (a App) handleWheel(msg tea.MouseWheelMsg) (tea.Model, tea.Cmd) {
+	if a.helpOpen && a.quit == nil && a.hostKey == nil && !a.tooSmall() {
+		_, panelH, bottomH := a.heights()
+		switch msg.Button {
+		case tea.MouseWheelUp:
+			a.helpOffset -= wheelRows
+		case tea.MouseWheelDown:
+			a.helpOffset += wheelRows
+		}
+		a.helpOffset = max(0, min(a.helpOffset, helpScrollMax(a.width, panelH+bottomH)))
+		return a, nil
+	}
 	if a.dialogOpen() || a.focus == focusConnectionBar || a.tooSmall() || a.menu.open {
 		return a, nil
 	}

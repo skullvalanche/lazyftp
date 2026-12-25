@@ -772,24 +772,8 @@ func (a App) render() string {
 	// the overlay cutting their text off mid-word wherever it overlaps.
 	if a.focus == focusConnectionBar || a.helpOpen {
 		base := lipgloss.JoinVertical(lipgloss.Left, menuBar, blankArea(a.width, panelH), blankArea(a.width, bottomH), status)
-		// A connection waits on this question, and the dialog is where every
-		// connection starts, so it has to win over the dialog.
-		if a.quit != nil {
-			return a.withOverlay(base, a.quit.View(a.width))
-		}
-		if a.hostKey != nil {
-			return a.withOverlay(base, hostKeyView(*a.hostKey, a.width))
-		}
-		if len(a.conflicts) > 0 && !a.helpOpen {
-			return a.withOverlay(base, conflictPromptView(a.conflicts[0], a.conflictAll, a.width))
-		}
-		if a.helpOpen {
-			// Capped to the blank canvas itself (panelH+bottomH), not the
-			// full height: the status line above it and the hints below
-			// are not part of that canvas and must stay clear.
-			return a.withOverlay(base, helpScreenView(a.width, panelH+bottomH, a.helpOffset))
-		}
-		return a.withOverlay(base, a.connBar.View(a.width))
+		view, _, _ := a.activeDialog()
+		return a.withOverlay(base, view)
 	}
 
 	// Both fields nil unless --highlight-diff is on: Panel.View treats that
@@ -850,34 +834,9 @@ func (a App) render() string {
 		view, x := a.dropdownView()
 		return lipgloss.NewCompositor(lipgloss.NewLayer(base), lipgloss.NewLayer(view).X(x).Y(1).Z(1)).Render()
 	}
-	// The quit dialog takes the keys before the pending one does, so it is the
-	// one to draw.
-	if a.quit != nil {
-		return a.withOverlay(base, a.quit.View(a.width))
-	}
-	if a.pending != nil {
-		return a.withOverlay(base, a.pending.View(a.width))
-	}
-	if p := a.promptPanel(); p != nil && a.hostKey == nil && a.cancelling == nil && a.enqueueing == nil && len(a.conflicts) == 0 {
-		view, _ := p.promptView(a.width)
+	if view, _, ok := a.activeDialog(); ok {
 		return a.withOverlay(base, view)
 	}
-	if a.fileInfoOpen {
-		return a.withOverlay(base, fileInfoView(a.fileInfoFile, a.width))
-	}
-	if a.hostKey != nil {
-		return a.withOverlay(base, hostKeyView(*a.hostKey, a.width))
-	}
-	if a.cancelling != nil {
-		return a.withOverlay(base, a.cancelling.View(a.width))
-	}
-	if a.enqueueing != nil {
-		return a.withOverlay(base, a.enqueueing.View(a.width))
-	}
-	if len(a.conflicts) > 0 {
-		return a.withOverlay(base, conflictPromptView(a.conflicts[0], a.conflictAll, a.width))
-	}
-
 	return base
 }
 
@@ -907,16 +866,13 @@ func (a App) tooSmallView() string {
 
 // withOverlay floats content centered over base using lipgloss's layer
 // compositor.
-func (a App) withOverlay(base, overlay string) string {
-	ow, oh := lipgloss.Width(overlay), lipgloss.Height(overlay)
+// overlayOrigin is where withOverlay puts an overlay's top left corner.
+func (a App) overlayOrigin(overlay string) (x, y int) {
+	return max(0, (a.width-lipgloss.Width(overlay))/2), max(0, (a.height-lipgloss.Height(overlay))/2)
+}
 
-	x, y := (a.width-ow)/2, (a.height-oh)/2
-	if x < 0 {
-		x = 0
-	}
-	if y < 0 {
-		y = 0
-	}
+func (a App) withOverlay(base, overlay string) string {
+	x, y := a.overlayOrigin(overlay)
 
 	bg := lipgloss.NewLayer(base)
 	fg := lipgloss.NewLayer(overlay).X(x).Y(y).Z(1)
