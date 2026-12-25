@@ -28,10 +28,14 @@ func (a App) menuBarView() string {
 			titles += pill(colorMuted, title)
 		}
 	}
-	identity := pill(colorAccent, "stfu_ftp") + pill(colorMuted, a.version)
-	// A long version string must not push the bar past the terminal.
-	if lipgloss.Width(titles)+lipgloss.Width(identity) > a.width {
-		identity = pill(colorAccent, "stfu_ftp")
+	identity := pill(colorAccent, "stfu_ftp")
+	// "dev" is a build from source: only a release carries a version pill.
+	if a.version != "" && a.version != "dev" {
+		identity += pill(colorMuted, a.version)
+		// A long version string must not push the bar past the terminal.
+		if lipgloss.Width(titles)+lipgloss.Width(identity) > a.width {
+			identity = pill(colorAccent, "stfu_ftp")
+		}
 	}
 	return composeBar(colorBarBg, a.width, titles, identity)
 }

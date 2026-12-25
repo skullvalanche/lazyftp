@@ -25,10 +25,13 @@ func TestBarsLayout(t *testing.T) {
 	if len(lines) != 30 {
 		t.Fatalf("%d lines", len(lines))
 	}
-	for _, want := range []string{" File   Selection   Transfer   View   Help ", "stfu_ftp  dev"} {
+	for _, want := range []string{" File   Selection   Transfer   View   Help ", "stfu_ftp "} {
 		if !strings.Contains(lines[0], want) {
 			t.Errorf("top line lacks %q: %q", want, lines[0])
 		}
+	}
+	if strings.Contains(lines[0], " dev ") || strings.HasSuffix(strings.TrimRight(lines[0], " "), " dev") {
+		t.Errorf("top line shows a dev version pill: %q", lines[0])
 	}
 	last := lines[29]
 	if !strings.Contains(last, "OFFLINE") || !strings.Contains(last, "F10 menu") || strings.Contains(last, "mark") {

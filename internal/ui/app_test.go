@@ -335,6 +335,17 @@ func TestMenuBarCarriesAppIdentity(t *testing.T) {
 	}
 }
 
+// A build from source has no release version, so the bar shows only the app
+// name rather than a "dev" pill.
+func TestMenuBarHidesDevVersion(t *testing.T) {
+	a := NewApp(nil, false, nil, "dev", false)
+	a.width = 100
+	got := a.menuBarView()
+	if !strings.Contains(got, "stfu_ftp") || strings.Contains(got, "dev") {
+		t.Errorf("menuBarView() = %q, want stfu_ftp without a dev pill", got)
+	}
+}
+
 func TestTooSmallViewBelowTheFloor(t *testing.T) {
 	a := NewApp(nil, false, nil, "dev", false)
 
