@@ -22,10 +22,10 @@ archives:
 # Only the Linux builds end up here; nfpm ignores the rest.
 nfpms:
   - package_name: stfu_ftp
-    vendor: Mauricio Cerón
-    maintainer: Mauricio Cerón <ceron.maw@gmail.com>
+    vendor: Skullvalanche
+    maintainer: Skullvalanche <[EMAIL]>
     homepage: https://github.com/skullvalanche/stfu_ftp
-    description: A simple, keyboard-driven TUI FTP, FTPS and SFTP client.
+    description: A dual-pane TUI FTP, FTPS and SFTP client with a menu bar and mouse support.
     license: MIT
     section: net
     formats:

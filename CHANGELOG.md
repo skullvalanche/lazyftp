@@ -9,7 +9,7 @@ All notable changes to stfu_ftp are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-25
 
 ### Added
 
@@ -611,7 +611,7 @@ to be.
   ([#2](https://github.com/MawCeron/lazyftp/issues/2))
 - A narrow window crashed the Processes panel while drawing a progress bar.
 
-## [0.1.0] - 2026-04-13
+## [lazyftp 0.1.0] - 2026-04-13
 
 First working release.
 
@@ -624,7 +624,8 @@ First working release.
 - Keyboard navigation, vim-style keys and arrows.
 - A hints bar reflecting the focused panel, and a panel logging transfers and connections.
 
-[Unreleased]: https://github.com/MawCeron/lazyftp/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/skullvalanche/stfu_ftp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/skullvalanche/stfu_ftp/releases/tag/v0.1.0
 [0.5.1]: https://github.com/MawCeron/lazyftp/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/MawCeron/lazyftp/compare/v0.4.4...v0.5.0
 [0.4.4]: https://github.com/MawCeron/lazyftp/compare/v0.4.3...v0.4.4
@@ -638,4 +639,4 @@ First working release.
 [0.2.0]: https://github.com/MawCeron/lazyftp/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/MawCeron/lazyftp/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/MawCeron/lazyftp/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/MawCeron/lazyftp/releases/tag/v0.1.0
+[lazyftp 0.1.0]: https://github.com/MawCeron/lazyftp/releases/tag/v0.1.0
