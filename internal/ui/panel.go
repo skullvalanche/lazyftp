@@ -682,6 +682,34 @@ type diffMarks struct {
 	sizeDiffers map[string]bool
 }
 
+// sortIndicator is the "Name ▲" label drawn at the right end of the path line.
+func (p Panel) sortIndicator() string {
+	arrow := "▲"
+	if p.sortDesc {
+		arrow = "▼"
+	}
+	return p.sortBy.String() + " " + arrow
+}
+
+// sortIndicatorHit reports what part of the sort label a point (relative to
+// the panel's top border) lands on: the column name (cycle it, as "s" does)
+// or the arrow (flip the direction, as "S" does). ok is false elsewhere and
+// when no label is drawn: with a filter, the match counter takes its place.
+func (p Panel) sortIndicatorHit(x, y, width int) (flip, ok bool) {
+	if p.list.FilterState() != list.Unfiltered || y != 1 {
+		return false, false
+	}
+	indicator := p.sortIndicator()
+	end := width - 2 // the column just past the padded content
+	start := end - lipgloss.Width(indicator)
+	if x < start || x >= end {
+		return false, false
+	}
+	// The arrow sits at the label's right end, after the column name and a
+	// space.
+	return x >= end-(lipgloss.Width(indicator)-lipgloss.Width(p.sortBy.String())-1), true
+}
+
 func (p Panel) View(width, height int, active bool, diff diffMarks) string {
 	borderColor := colorBorder
 	if active {
@@ -715,11 +743,7 @@ func (p Panel) View(width, height int, active bool, diff diffMarks) string {
 		// The active sort column and direction ride the path line instead of
 		// a dedicated header row, which would cost every panel a line of
 		// files to show one word and an arrow.
-		arrow := "▲"
-		if p.sortDesc {
-			arrow = "▼"
-		}
-		indicator := p.sortBy.String() + " " + arrow
+		indicator := p.sortIndicator()
 		indicatorWidth := runewidth.StringWidth(indicator)
 
 		pathWidth := innerWidth - indicatorWidth - 1 // 1-cell gap before the indicator

@@ -36,7 +36,7 @@ Press `F10` or click a title on the top line. Arrows move, `Enter` runs the item
 
 Press `/` and type part of a name. The listing narrows to fuzzy matches and a counter such as `12/340` shows how many of the files match. `Esc` clears the filter.
 
-Press `s` to cycle the sort column between Name, Size and Date, and `S` to reverse the direction. The current column and its direction (`▲` or `▼`) are on the path line. Folders always come first, whatever the column.
+Press `s` to cycle the sort column between Name, Size and Date, and `S` to reverse the direction. The current column and its direction (`▲` or `▼`) are on the path line: click the column name there to cycle the column, or the arrow to reverse it. Folders always come first, whatever the column.
 
 Hidden files, the ones whose names start with a dot, are not shown. `Ctrl+H` shows or hides them, one panel at a time.
 

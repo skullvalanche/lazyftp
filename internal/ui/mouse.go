@@ -109,6 +109,17 @@ func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 	if p == nil || p.prompting() || a.tooSmall() {
 		return a, nil
 	}
+	// The sort label on the path line drives the sort: the column name
+	// cycles it, as "s" does, and the arrow reverses it, as "S" does.
+	if flip, hit := a.sortIndicatorAt(p, pane, m.X, m.Y, top); hit {
+		var cmd tea.Cmd
+		if flip {
+			*p, cmd = p.flipSort()
+		} else {
+			*p, cmd = p.nextSort()
+		}
+		return a, cmd
+	}
 	index, parent, ok := p.rowAt(m.Y - top)
 	if !ok {
 		return a, nil
@@ -132,6 +143,18 @@ func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 		return a, p.goUp()
 	}
 	return a, p.open(true)
+}
+
+// sortIndicatorAt reports whether a screen position is on a file pane's sort
+// label, the "Name ▲" at the right end of its path line, and whether it is on
+// the arrow rather than the column name.
+func (a App) sortIndicatorAt(p *Panel, pane focus, x, y, top int) (flip, ok bool) {
+	localW, remoteW := a.panelWidths()
+	x0, width := 0, localW
+	if pane == focusRemote && !a.narrow() {
+		x0, width = localW, remoteW
+	}
+	return p.sortIndicatorHit(x-x0, y-top, width)
 }
 
 // handleWheel scrolls the pane under the pointer, leaving the focus where it is.

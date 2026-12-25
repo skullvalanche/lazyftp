@@ -218,3 +218,82 @@ func TestNarrowClickKeepsRemoteVisible(t *testing.T) {
 		t.Fatalf("focus %v cursor %q", a.focus, cursorName(a.remote))
 	}
 }
+
+// Clicking the sort label at the right of a pane's path line cycles that
+// pane's sort column, as "s" does, without touching the other pane.
+func TestClickSortIndicatorCyclesTheSort(t *testing.T) {
+	a := mouseApp(120, 3) // 120 wide: Local and Remote 60 columns each
+	base := a
+	x, y := locate(t, a, "Name ▲")
+	if y != 2 {
+		t.Fatalf("sort label on row %d, want the path line row 2", y)
+	}
+	a, _ = send(a, tea.MouseClickMsg{X: x + 1, Y: y, Button: tea.MouseLeft})
+	if a.local.sortBy != sortBySize || a.local.sortDesc {
+		t.Fatalf("Local sort after click: %v desc=%v, want Size ascending", a.local.sortBy, a.local.sortDesc)
+	}
+	if a.remote.sortBy != base.remote.sortBy {
+		t.Errorf("Remote sort changed to %v", a.remote.sortBy)
+	}
+
+	// The Remote label sits at the right end of its own pane (60 columns,
+	// starting at column 60): "Name ▲" is the last 6 cells of its content.
+	a2 := base
+	a2.focus = focusLocal
+	a2, _ = send(a2, tea.MouseClickMsg{X: 120 - 2 - 3, Y: 2, Button: tea.MouseLeft})
+	if a2.remote.sortBy != sortBySize {
+		t.Errorf("click on the Remote label did not sort Remote: %v", a2.remote.sortBy)
+	}
+	if a2.local.sortBy != base.local.sortBy {
+		t.Errorf("click in Remote changed Local sort to %v", a2.local.sortBy)
+	}
+
+	// Clicking the path text, left of the label, changes nothing.
+	a = base
+	a, _ = send(a, tea.MouseClickMsg{X: 5, Y: 2, Button: tea.MouseLeft})
+	if a.local.sortBy != base.local.sortBy {
+		t.Errorf("click on the path changed the sort to %v", a.local.sortBy)
+	}
+}
+
+// With a filter applied the match counter takes the label's place; clicking
+// there must not sort.
+func TestClickCounterWhereSortLabelWasDoesNothing(t *testing.T) {
+	a := mouseApp(120, 3)
+	a.local.list.SetFilterText("file")
+	x, y := locate(t, a, "Name ▲")
+	a, _ = send(a, tea.MouseClickMsg{X: x + 1, Y: y, Button: tea.MouseLeft})
+	if a.local.sortBy != sortByName {
+		t.Errorf("click on the counter changed the sort to %v", a.local.sortBy)
+	}
+}
+
+// Clicking the direction arrow in the sort label flips the order, as "S"
+// does, leaving the column alone; the column name still cycles the column.
+func TestClickSortArrowFlipsDirection(t *testing.T) {
+	base := mouseApp(120, 3) // Local is 60 columns; "Name ▲" ends at column 57
+	arrow := tea.MouseClickMsg{X: 57, Y: 2, Button: tea.MouseLeft}
+
+	a, _ := send(base, arrow)
+	if a.local.sortBy != sortByName || !a.local.sortDesc {
+		t.Fatalf("after arrow click: %v desc=%v, want Name descending", a.local.sortBy, a.local.sortDesc)
+	}
+	if x, y := locate(t, a, "Name ▼"); x != 52 || y != 2 {
+		t.Errorf("label drawn at %d,%d, want 52,2", x, y)
+	}
+	if a.remote.sortDesc || a.remote.sortBy != sortByName {
+		t.Errorf("Remote changed: %v desc=%v", a.remote.sortBy, a.remote.sortDesc)
+	}
+	a, _ = send(a, arrow)
+	if a.local.sortDesc {
+		t.Error("second arrow click did not return to ascending")
+	}
+
+	// From descending, clicking the column name cycles the column and goes
+	// back to ascending, as "s" does.
+	a, _ = send(base, arrow)
+	a, _ = send(a, tea.MouseClickMsg{X: 54, Y: 2, Button: tea.MouseLeft})
+	if a.local.sortBy != sortBySize || a.local.sortDesc {
+		t.Errorf("after name click: %v desc=%v, want Size ascending", a.local.sortBy, a.local.sortDesc)
+	}
+}
