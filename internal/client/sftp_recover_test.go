@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MawCeron/lazyftp/internal/shared"
 	"github.com/pkg/sftp"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 	"golang.org/x/crypto/ssh"
 )
 

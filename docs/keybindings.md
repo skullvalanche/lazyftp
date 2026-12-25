@@ -1,6 +1,6 @@
 # Keybindings
 
-The keys in lazyftp, by where they work. Press `?` in the app for the same list. A `/` between two keys means either one works.
+The keys in stfu_ftp, by where they work. Press `?` in the app for the same list. A `/` between two keys means either one works.
 
 ## Customizing the keys
 
@@ -13,7 +13,7 @@ quit = "Q"     # was "q"
 sort_next = "x" # was "s"
 ```
 
-Restart lazyftp after a change; absent entries keep their defaults, and unknown names are ignored.
+Restart stfu_ftp after a change; absent entries keep their defaults, and unknown names are ignored.
 
 ### Tab cycling through all panes
 

@@ -1,6 +1,6 @@
 # Regenerate assets/demo.gif:
 #
-#   go build -o assets/bin/lazyftp .
+#   go build -o assets/bin/stfu ./cmd/stfu
 #   go build -o assets/sftpd/sftpd ./assets/sftpd
 #   vhs assets/demo.tape
 #   gifsicle -O3 -o assets/demo.gif assets/demo.gif
@@ -14,7 +14,7 @@
 # instead of a disconnected file browser.
 # assets/demo-env.sh gives the recording a throwaway HOME, with an ssh_config
 # that names the server, an SSH key the server accepts, a theme, and copies of
-# the two fixture directories; nothing in the real ~/.ssh or lazyftp config is
+# the two fixture directories; nothing in the real ~/.ssh or stfu_ftp config is
 # read or written, and the transfers leave nothing behind in the repo.
 # --no-nerd-fonts keeps the recording legible on any machine, without
 # depending on a patched font being installed where this is rerun.
@@ -36,8 +36,8 @@ Sleep 1500ms
 Show
 
 # A name from ~/.ssh/config on the command line: no form to fill in. The server
-# is new to this HOME, so lazyftp shows its fingerprint and asks before trusting it.
-Type "lazyftp --no-nerd-fonts demo" Enter
+# is new to this HOME, so stfu_ftp shows its fingerprint and asks before trusting it.
+Type "stfu --no-nerd-fonts demo" Enter
 Sleep 2500ms
 Type "y"
 Sleep 2500ms

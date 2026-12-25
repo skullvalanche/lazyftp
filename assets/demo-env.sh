@@ -1,5 +1,5 @@
 # Sourced, from assets/, by the demo tapes. It gives the recording a throwaway
-# HOME, so it never reads or writes the real ~/.ssh or lazyftp config, and works
+# HOME, so it never reads or writes the real ~/.ssh or stfu_ftp config, and works
 # on copies of the fixtures, so the transfers leave nothing behind in the repo:
 #
 #   $HOME/demo          the Local side, a copy of assets/demo plus three large sparse files
@@ -13,7 +13,7 @@
 #   - the first connection dropped after DEMO_DROP_FIRST, if that is set, to
 #     show a session that was cut being reopened.
 #
-# lazyftp is taken from assets/bin. SFTPD_PID is left set, and a watcher stops
+# stfu is taken from assets/bin. SFTPD_PID is left set, and a watcher stops
 # the server when this shell ends: VHS closes the session as soon as the last
 # command is sent, too soon for the tape to stop it itself.
 
@@ -28,13 +28,13 @@ export HOME="$(mktemp -d /tmp/d.XXXX)"
 export PATH="$assets/bin:$PATH"
 unset SSH_AUTH_SOCK
 
-mkdir -p "$HOME/.ssh" "$HOME/.config/lazyftp" "$HOME/demo" "$HOME/demo-remote"
+mkdir -p "$HOME/.ssh" "$HOME/.config/stfu_ftp" "$HOME/demo" "$HOME/demo-remote"
 cp -r "$assets/demo/." "$HOME/demo"
 cp -r "$assets/demo-remote/." "$HOME/demo-remote"
 # Three large files for a transfer that lasts: sparse, so they cost no disk.
 for n in 1 2 3; do truncate -s 700M "$HOME/demo/video-$n.mkv"; done
 cp "$assets/demo-home/ssh_config" "$HOME/.ssh/config"
-cp "$assets/demo-home/config.toml" "$HOME/.config/lazyftp/config.toml"
+cp "$assets/demo-home/config.toml" "$HOME/.config/stfu_ftp/config.toml"
 ssh-keygen -q -t ed25519 -N '' -C demo -f "$HOME/.ssh/id_ed25519"
 cp "$HOME/.ssh/id_ed25519.pub" "$HOME/authorized_keys"
 

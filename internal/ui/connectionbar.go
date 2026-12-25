@@ -8,8 +8,8 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/client"
-	"github.com/MawCeron/lazyftp/internal/config"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
 )
 
 // plainFTPWarning is shown wherever a plain FTP connection is about to be made.

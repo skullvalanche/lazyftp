@@ -1,7 +1,7 @@
 // sftpd is a throwaway SFTP server for recording the GIFs under assets/ -- not
-// part of the lazyftp product. It serves one directory (the last argument)
+// part of the stfu_ftp product. It serves one directory (the last argument)
 // as the SFTP root, on 127.0.0.1:2022, over password auth, using only
-// dependencies lazyftp's own SFTP client already brings in
+// dependencies stfu_ftp's own SFTP client already brings in
 // (golang.org/x/crypto/ssh, github.com/pkg/sftp).
 //
 //	sftpd [-hostkey file] [-authorized file] [-drop-first duration] <root-dir>

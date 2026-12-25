@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/MawCeron/lazyftp/internal/theme"
+	"github.com/skullvalanche/stfu_ftp/internal/theme"
 )
 
 // A theme name becomes a file name, so it may not reach outside the directory.
@@ -23,7 +23,7 @@ func ThemePath(name string) (string, error) {
 }
 
 // LoadTheme reads the named theme: the user's file if there is one, else the
-// theme of that name that ships with lazyftp. Every failure, including a name
+// theme of that name that ships with stfu_ftp. Every failure, including a name
 // that matches neither, comes back as an error whose text can go straight to
 // the Log.
 func LoadTheme(name string) (*theme.Theme, error) {

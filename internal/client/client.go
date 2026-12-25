@@ -5,7 +5,7 @@ import (
 	"io/fs"
 	"time"
 
-	"github.com/MawCeron/lazyftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
 )
 
 // dialTimeout bounds how long establishing a connection may take. Left unset,

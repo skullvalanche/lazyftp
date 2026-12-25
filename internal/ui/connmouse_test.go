@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/client"
-	"github.com/MawCeron/lazyftp/internal/config"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
 )
 
 // connApp is an app with the connection dialog open.

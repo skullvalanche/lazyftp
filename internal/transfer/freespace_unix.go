@@ -4,7 +4,7 @@ package transfer
 
 import "golang.org/x/sys/unix"
 
-// freeSpace is what the user running lazyftp may still write under dir.
+// freeSpace is what the user running stfu_ftp may still write under dir.
 func freeSpace(dir string) (uint64, error) {
 	var st unix.Statfs_t
 	if err := unix.Statfs(dir, &st); err != nil {

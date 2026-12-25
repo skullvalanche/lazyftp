@@ -4,14 +4,14 @@
 
 Report it privately through GitHub: open the repository's **Security** tab and choose
 **Report a vulnerability**, or go straight to
-[the advisory form](https://github.com/MawCeron/lazyftp/security/advisories/new).
+[the advisory form](https://github.com/skullvalanche/stfu_ftp/security/advisories/new).
 
 Please do not open a public issue or pull request for a vulnerability that has not been fixed yet.
 Anyone can read them.
 
 A good report has:
 
-- the lazyftp version (`lazyftp --version`), the protocol (FTP, FTPS or SFTP) and your system
+- the stfu_ftp version (`stfu --version`), the protocol (FTP, FTPS or SFTP) and your system
 - the steps to reproduce it, or a server or file name that triggers it
 - what an attacker gains
 
@@ -28,7 +28,7 @@ Only the latest release gets security fixes. If you run an older one, update.
 
 ## Passwords
 
-Passwords live in the system keyring. They are not written to `config.toml`, and lazyftp never
+Passwords live in the system keyring. They are not written to `config.toml`, and stfu_ftp never
 takes one from the command line, so none ends up in your shell history.
 
 ## What the log holds

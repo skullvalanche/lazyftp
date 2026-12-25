@@ -14,12 +14,12 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/client"
-	"github.com/MawCeron/lazyftp/internal/config"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/shared"
-	"github.com/MawCeron/lazyftp/internal/transfer"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
+	"github.com/skullvalanche/stfu_ftp/internal/transfer"
 )
 
 // stubClient stands in for a server. Only Disconnect is observed: abandoning an
@@ -330,7 +330,7 @@ func TestMenuBarCarriesAppIdentity(t *testing.T) {
 	a := NewApp(nil, false, nil, "1.2.3", false)
 	a.width = 100
 	got := a.menuBarView()
-	if !strings.Contains(got, "lazyftp") || !strings.Contains(got, "1.2.3") {
+	if !strings.Contains(got, "stfu_ftp") || !strings.Contains(got, "1.2.3") {
 		t.Errorf("menuBarView() = %q, want both identity pills", got)
 	}
 }

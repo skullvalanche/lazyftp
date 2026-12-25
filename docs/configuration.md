@@ -1,11 +1,11 @@
 # Configuration
 
-The command-line flags, the options in `config.toml`, and the files lazyftp keeps.
+The command-line flags, the options in `config.toml`, and the files stfu_ftp keeps.
 
 ## Command-line flags
 
 ```bash
-lazyftp [flags] [destination]
+stfu [flags] [destination]
 ```
 
 Flags go before the destination. An invalid flag prints the usage and exits with status 2.
@@ -50,17 +50,17 @@ up = "u"   # go up was "- backspace h"
 quit = "Q" # quit was "q"
 ```
 
-A negative value, or a `max_transfers` above 10, is replaced and the Log says so. lazyftp reads the file at start, so restart it after a change.
+A negative value, or a `max_transfers` above 10, is replaced and the Log says so. stfu_ftp reads the file at start, so restart it after a change.
 
 ## Where files live
 
-lazyftp keeps its files in a `lazyftp` folder inside your user config directory:
+stfu_ftp keeps its files in a `stfu_ftp` folder inside your user config directory:
 
 | System | Config directory |
 |--------|------------------|
-| Linux | `~/.config/lazyftp/` |
-| macOS | `~/Library/Application Support/lazyftp/` |
-| Windows | `%AppData%\lazyftp\` |
+| Linux | `~/.config/stfu_ftp/` |
+| macOS | `~/Library/Application Support/stfu_ftp/` |
+| Windows | `%AppData%\stfu_ftp\` |
 
 | File | What it holds |
 |------|---------------|

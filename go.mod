@@ -1,4 +1,4 @@
-module github.com/MawCeron/lazyftp
+module github.com/skullvalanche/stfu_ftp
 
 go 1.26.10
 

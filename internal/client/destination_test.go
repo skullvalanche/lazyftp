@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MawCeron/lazyftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
 )
 
 func TestUploadWritesToTheNamedRemoteFile(t *testing.T) {

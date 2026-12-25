@@ -8,7 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/MawCeron/lazyftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
 )
 
 // chmodMsg asks the App to set Mode on each target, which are full paths.

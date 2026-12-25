@@ -17,12 +17,12 @@ import (
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/client"
-	"github.com/MawCeron/lazyftp/internal/config"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/shared"
-	"github.com/MawCeron/lazyftp/internal/theme"
-	"github.com/MawCeron/lazyftp/internal/transfer"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
+	"github.com/skullvalanche/stfu_ftp/internal/theme"
+	"github.com/skullvalanche/stfu_ftp/internal/transfer"
 )
 
 type focus int

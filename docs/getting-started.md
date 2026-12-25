@@ -1,54 +1,44 @@
 # Getting started
 
-Install lazyftp, open it for the first time and check that it works.
+Install the `stfu` binary (the project is called stfu_ftp), open it for the first time and check that it works.
 
 ## Install
 
-Packages and archives for Linux, macOS and Windows are on the [latest release](https://github.com/MawCeron/lazyftp/releases/latest), for both x86-64 and arm64. You do not need a Go toolchain.
-
-On Debian and Ubuntu:
+The usual way to get stfu is to build it yourself. With Go 1.26.10 or later:
 
 ```bash
-sudo dpkg -i lazyftp_*_linux_amd64.deb
-```
-
-On Fedora, RHEL and openSUSE:
-
-```bash
-sudo rpm -i lazyftp_*_linux_amd64.rpm
-```
-
-Anywhere else, unpack the archive and put `lazyftp` somewhere on your `PATH`.
-
-### Build it yourself
-
-With Go 1.26.10 or later:
-
-```bash
-go install github.com/MawCeron/lazyftp@latest
+go install github.com/skullvalanche/stfu_ftp/cmd/stfu@latest
 ```
 
 Or from a clone of the repository:
 
 ```bash
-git clone https://github.com/MawCeron/lazyftp.git
-cd lazyftp
-go build -o lazyftp .
+git clone https://github.com/skullvalanche/stfu_ftp.git
+cd stfu_ftp
+go build -o stfu ./cmd/stfu
+```
+
+For a static Linux binary, such as for a NAS:
+
+```bash
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o stfu_linux ./cmd/stfu
 ```
 
 The standard library of earlier 1.26 releases has vulnerabilities, so `go.mod` requires the patched one. With the default settings the `go` command fetches that toolchain by itself.
 
+Packages and release archives from the original lazyftp project do not apply to this fork; install [lazyftp](https://github.com/MawCeron/lazyftp) separately if you want that instead.
+
 ## Check the install
 
 ```bash
-lazyftp --version
+stfu --version
 ```
 
 It prints the version and exits.
 
 ## Open it
 
-Run `lazyftp` with no arguments. The connection dialog opens. The Local panel shows the folder you ran it from.
+Run `stfu` with no arguments. The connection dialog opens. The Local panel shows the folder you ran it from.
 
 Press `?` at any time for the list of keys, and `Ctrl+C` to quit.
 

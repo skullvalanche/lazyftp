@@ -1,7 +1,9 @@
 version: 2
 
 builds:
-  - env:
+  - main: ./cmd/stfu
+    binary: stfu
+    env:
       - CGO_ENABLED=0
     goos:
       - linux
@@ -19,10 +21,10 @@ archives:
 
 # Only the Linux builds end up here; nfpm ignores the rest.
 nfpms:
-  - package_name: lazyftp
+  - package_name: stfu_ftp
     vendor: Mauricio Cerón
     maintainer: Mauricio Cerón <ceron.maw@gmail.com>
-    homepage: https://github.com/MawCeron/lazyftp
+    homepage: https://github.com/skullvalanche/stfu_ftp
     description: A simple, keyboard-driven TUI FTP, FTPS and SFTP client.
     license: MIT
     section: net
@@ -32,9 +34,9 @@ nfpms:
     bindir: /usr/bin
     contents:
       - src: LICENSE
-        dst: /usr/share/doc/lazyftp/copyright
+        dst: /usr/share/doc/stfu_ftp/copyright
       - src: README.md
-        dst: /usr/share/doc/lazyftp/README.md
+        dst: /usr/share/doc/stfu_ftp/README.md
 
 changelog:
   abbrev: -1
@@ -52,4 +54,4 @@ changelog:
 release:
   footer: |
     Full notes, including the earlier releases:
-    https://github.com/MawCeron/lazyftp/blob/main/CHANGELOG.md
+    https://github.com/skullvalanche/stfu_ftp/blob/main/CHANGELOG.md

@@ -1,6 +1,6 @@
 # Architecture
 
-How lazyftp is put together, for anyone changing it.
+How stfu_ftp is put together, for anyone changing it.
 
 The first two sections are the map and are worth reading before any change. The last one says
 how to build and test it. The three in between (the client package, the rules, the traps) matter
@@ -11,7 +11,7 @@ like, where this covers where it goes.
 
 ## The shape of the program
 
-lazyftp moves files between the local machine and a server, from the keyboard. It is a single
+stfu_ftp moves files between the local machine and a server, from the keyboard. It is a single
 binary with no daemon. What it keeps on disk is small and all optional: `config.toml` (favorites
 and the theme name), `history.toml`, `pending.toml`, the themes directory, and the user's own `~/.ssh/known_hosts`.
 Passwords are never among it; they live in the operating system keyring. Everything else lives in
@@ -126,7 +126,7 @@ isolation.
 
 ## From a keystroke to a transfer
 
-lazyftp is a Bubble Tea program, which means the whole application is one value. `App` in
+stfu_ftp is a Bubble Tea program, which means the whole application is one value. `App` in
 `internal/ui/app.go` is the only `tea.Model`: it holds every piece of state, `Update` returns a
 new `App` for each message that arrives, and `View` draws the screen from whatever `App` currently
 holds. Nothing draws itself and nothing mutates in place.
@@ -325,7 +325,7 @@ a limit logs it after the `Stopped` line.
 ## Talking to servers
 
 Everything that reaches a server goes through one interface, `client.Client` in
-`internal/client/client.go`. It declares what lazyftp needs a server to do: connect and
+`internal/client/client.go`. It declares what stfu_ftp needs a server to do: connect and
 disconnect, list a directory, upload, download, make a directory, rename, change permissions
 and delete, and nothing else. Paths are plain strings, listings come back as `[]model.FileInfo`, and progress is reported
 through a `func(int64)` callback that fires as bytes move.
@@ -393,7 +393,7 @@ using DOS/IIS format instead of Unix. goftp's parser only understands the latter
 error for the former. `FTPClient.readDir` catches that specific parse error and falls back to
 `readDirDOS`, which reissues `LIST` over a raw connection outside the pool and parses it itself;
 Unix-style listings never take this path, so the fallback costs nothing when it isn't needed.
-([#86](https://github.com/MawCeron/lazyftp/issues/86))
+([#86](https://github.com/skullvalanche/stfu_ftp/issues/86))
 
 **There is no chmod.** `SITE CHMOD` sits outside the FTP standard and goftp does not implement
 it, so changing permissions is an SFTP-only feature rather than one with an FTP gap.
@@ -411,9 +411,9 @@ any host and port. EPSV never had the problem, because it reuses the control con
 same.
 
 The FTP client was originally `jlaffaye/ftp`, replaced by `secsy/goftp` for its handling of
-connections through NAT. That library has had no commit since 2020, so lazyftp now depends on
+connections through NAT. That library has had no commit since 2020, so stfu_ftp now depends on
 [MawCeron/goftp](https://github.com/MawCeron/goftp), a fork that keeps its API and adds what
-lazyftp needs. It is an ordinary module with its own path, not a `replace` directive, which
+stfu_ftp needs. It is an ordinary module with its own path, not a `replace` directive, which
 `go install` refuses.
 
 ### What SSH does not do for you
@@ -496,7 +496,7 @@ an included file defines, so `aliases` reads those files again to enumerate them
 ### Choices that look arbitrary
 
 - **`dialTimeout` is a constant.** Anything a user must configure before they can connect is a
-  bug, not an option. Nothing lazyftp accepts on the command line is required to connect:
+  bug, not an option. Nothing stfu_ftp accepts on the command line is required to connect:
   `--verbose` and `--log-file` are diagnostic, `--no-nerd-fonts` and `--highlight-diff` change
   what's drawn but never what a server needs, and `--version` prints and exits.
 - **FTPS certificates are verified.** The absence of `InsecureSkipVerify` is deliberate: a
@@ -514,7 +514,7 @@ an included file defines, so `aliases` reads those files again to enumerate them
 
 `internal/config` owns everything persisted between runs.
 
-- **Location:** `config.toml` under `os.UserConfigDir()/lazyftp/`, so `$XDG_CONFIG_HOME` or
+- **Location:** `config.toml` under `os.UserConfigDir()/stfu_ftp/`, so `$XDG_CONFIG_HOME` or
   `~/.config` on Linux, `%AppData%` on Windows, `~/Library/Application Support` on macOS.
 - **Format:** TOML, hand-editable. A missing file is the first run and a malformed one yields
   the defaults plus an error for the Log; neither stops startup.
@@ -543,7 +543,7 @@ an included file defines, so `aliases` reads those files again to enumerate them
 Colors are semantic tokens in `internal/ui/theme.go`, resolved against the terminal's light or dark
 background by `SetTheme`. A user theme (`internal/theme`, loaded by `config.LoadTheme`) is laid over
 that result token by token, so nothing a theme leaves out is lost, and every theme file is data:
-adding one touches no code. `LoadTheme` looks for `<config dir>/lazyftp/themes/<name>.toml` first
+adding one touches no code. `LoadTheme` looks for `<config dir>/stfu_ftp/themes/<name>.toml` first
 and then at the themes embedded in the binary (`internal/theme/builtin`), so a user's file replaces
 a shipped one of the same name.
 
@@ -589,7 +589,7 @@ the pattern: it recovers, sends a `TransferErrorMsg` so the row stops reading as
 logs which file failed.
 
 **Local and remote paths do not share code.** Remote paths are POSIX regardless of the machine
-lazyftp runs on; local paths follow the host, which on Windows means backslashes and a `C:\` root
+stfu_ftp runs on; local paths follow the host, which on Windows means backslashes and a `C:\` root
 with no leading separator. `Panel` carries a `local` flag and picks `path/filepath` or `path`
 accordingly. Using one for the other crashes on Windows the moment someone presses `-` in the
 home directory.
@@ -635,7 +635,7 @@ None at present.
 ## Running and testing it
 
 ```bash
-go build -o lazyftp . && ./lazyftp
+go build -o stfu ./cmd/stfu && ./stfu
 go build ./... && go vet ./... && go test ./...
 ```
 

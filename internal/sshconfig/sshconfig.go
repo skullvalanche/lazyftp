@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MawCeron/lazyftp/internal/config"
 	"github.com/kevinburke/ssh_config"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
 )
 
 const maxIncludeDepth = 5

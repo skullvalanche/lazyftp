@@ -9,7 +9,7 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// PendingJob is a transfer that was queued or running when lazyftp quit,
+// PendingJob is a transfer that was queued or running when stfu_ftp quit,
 // with the server it belongs to.
 type PendingJob struct {
 	Host     string `toml:"host"`

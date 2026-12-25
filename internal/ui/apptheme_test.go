@@ -8,7 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/theme"
+	"github.com/skullvalanche/stfu_ftp/internal/theme"
 )
 
 func resetTheme(t *testing.T) {

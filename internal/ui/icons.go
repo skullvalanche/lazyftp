@@ -1,6 +1,6 @@
 package ui
 
-// On by default (lazyftp targets terminal power users, most of whom already
+// On by default (stfu_ftp targets terminal power users, most of whom already
 // run a patched font); --no-nerd-fonts falls back to plain Unicode for
 // terminals without one. Codepoints are Font Awesome glyphs, whose range is
 // unchanged between Nerd Fonts v2 and v3 — no version pinning needed.

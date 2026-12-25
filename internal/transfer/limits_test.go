@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
 )
 
 // loopClient is a server whose every folder holds a file and itself.

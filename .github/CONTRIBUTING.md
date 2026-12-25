@@ -1,13 +1,13 @@
 # Contributing
 
-Thanks for helping out. lazyftp is a small project, so this is short.
+Thanks for helping out. stfu_ftp is a small project, so this is short.
 
 ## Picking something up
 
 Comment on the issue you want and it will be assigned to you, so two people don't write the
 same patch.
 
-Issues labelled [`good first issue`](https://github.com/MawCeron/lazyftp/labels/good%20first%20issue)
+Issues labelled [`good first issue`](https://github.com/skullvalanche/stfu_ftp/labels/good%20first%20issue)
 are self-contained and don't need any prior knowledge of the codebase.
 
 [ROADMAP.md](../ROADMAP.md) says what each release is for and why the issues are ordered the way
@@ -60,7 +60,7 @@ diff already shows that.
 
 ## Scope
 
-lazyftp moves files between local and remote, from the keyboard. Changes that turn it into a
+stfu_ftp moves files between local and remote, from the keyboard. Changes that turn it into a
 different program — a file viewer, an rsync, a session manager — get closed, and several already
 have. Anything a user must configure in order to connect is treated as a bug rather than an
 option.

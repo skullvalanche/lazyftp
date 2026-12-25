@@ -1,6 +1,6 @@
-# Every token lazyftp draws with, at the value it has when no theme is set.
-# Copy this to  <config dir>/lazyftp/themes/mytheme.toml  (on Linux,
-# ~/.config/lazyftp/themes/), edit what you want, and select it in config.toml:
+# Every token stfu_ftp draws with, at the value it has when no theme is set.
+# Copy this to  <config dir>/stfu_ftp/themes/mytheme.toml  (on Linux,
+# ~/.config/stfu_ftp/themes/), edit what you want, and select it in config.toml:
 #
 #     theme = "mytheme"
 #
@@ -8,7 +8,7 @@
 # its built-in color, and a theme may define only [dark] or only [light].
 
 [dark]   # used on terminals with a dark background
-# background = "#1E1E1E"  # asks the terminal for this background while lazyftp runs;
+# background = "#1E1E1E"  # asks the terminal for this background while stfu_ftp runs;
 #                         # the app draws none of its own. Terminals that ignore the request
 #                         # keep theirs, and NO_COLOR disables it.
 primary      = "#D4D4D4"  # default text

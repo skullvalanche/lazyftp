@@ -113,7 +113,7 @@ func inConfigDir(name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "lazyftp", name), nil
+	return filepath.Join(dir, "stfu_ftp", name), nil
 }
 
 // Push puts c first, dropping an earlier copy of the same server and whatever

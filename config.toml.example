@@ -1,6 +1,6 @@
-# Example lazyftp configuration. Copy it, remove the "#" from the settings you
+# Example stfu_ftp configuration. Copy it, remove the "#" from the settings you
 # want, and either save it as config.toml in your user config directory or
-# pass it with --config. Restart lazyftp after a change.
+# pass it with --config. Restart stfu_ftp after a change.
 #
 # All options: docs/configuration.md. All key names: docs/keybindings.md.
 

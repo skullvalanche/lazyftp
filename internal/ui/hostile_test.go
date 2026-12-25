@@ -6,8 +6,8 @@ import (
 
 	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/shared"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 )
 
 const hostileName = "evil\x1b]52;c;ZXZpbA==\x07\x1b[2J\u009b0m\rname.txt"

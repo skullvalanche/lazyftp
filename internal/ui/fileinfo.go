@@ -5,9 +5,9 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/shared"
 	"github.com/mattn/go-runewidth"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 )
 
 // fileInfoContentWidth caps the box at a tidy dialog width regardless of how

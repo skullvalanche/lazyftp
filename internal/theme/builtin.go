@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// The palettes that ship with lazyftp. A file of the same name in the user's
+// The palettes that ship with stfu_ftp. A file of the same name in the user's
 // themes directory takes their place.
 //
 //go:embed builtin/*.toml

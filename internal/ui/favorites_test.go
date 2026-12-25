@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/client"
-	"github.com/MawCeron/lazyftp/internal/config"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
 	"github.com/zalando/go-keyring"
 )
 

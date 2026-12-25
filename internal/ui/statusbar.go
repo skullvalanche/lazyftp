@@ -7,9 +7,9 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/client"
-	"github.com/MawCeron/lazyftp/internal/shared"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 )
 
 func (a App) menuBarView() string {
@@ -28,10 +28,10 @@ func (a App) menuBarView() string {
 			titles += pill(colorMuted, title)
 		}
 	}
-	identity := pill(colorAccent, "lazyftp") + pill(colorMuted, a.version)
+	identity := pill(colorAccent, "stfu_ftp") + pill(colorMuted, a.version)
 	// A long version string must not push the bar past the terminal.
 	if lipgloss.Width(titles)+lipgloss.Width(identity) > a.width {
-		identity = pill(colorAccent, "lazyftp")
+		identity = pill(colorAccent, "stfu_ftp")
 	}
 	return composeBar(colorBarBg, a.width, titles, identity)
 }

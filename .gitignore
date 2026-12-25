@@ -7,7 +7,7 @@
 *.dll
 *.so
 *.dylib
-lazyftp
+stfu
 
 # Built by assets/demo.tape -- the source at assets/sftpd/main.go stays tracked
 /assets/sftpd/sftpd
@@ -50,4 +50,4 @@ docs/auditoria/
 config.toml
 assets/demo-home/config.toml
 assets/demo/config.toml
-lazyftp_linux
+stfu_linux

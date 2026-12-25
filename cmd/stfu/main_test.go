@@ -32,7 +32,7 @@ func TestTheLogFileIsNotReadableByOtherUsers(t *testing.T) {
 	}
 
 	t.Run("a new log file is created 0600", func(t *testing.T) {
-		path := filepath.Join(t.TempDir(), "lazyftp.log")
+		path := filepath.Join(t.TempDir(), "stfu.log")
 
 		f, err := openLogFile(path)
 		if err != nil {
@@ -50,7 +50,7 @@ func TestTheLogFileIsNotReadableByOtherUsers(t *testing.T) {
 	})
 
 	t.Run("an existing world-readable log is tightened", func(t *testing.T) {
-		path := filepath.Join(t.TempDir(), "lazyftp.log")
+		path := filepath.Join(t.TempDir(), "stfu.log")
 		if err := os.WriteFile(path, []byte("previous run\n"), 0o600); err != nil {
 			t.Fatalf("seed the log: %v", err)
 		}
@@ -78,7 +78,7 @@ func TestReportLeftoversListsEachPath(t *testing.T) {
 	var out bytes.Buffer
 	reportLeftovers(&out, []string{"/home/ana/dl/.big.iso.part", "/pub/.photo.jpg.part (on the server)"})
 
-	want := "lazyftp: these partial files may remain:\n  /home/ana/dl/.big.iso.part\n  /pub/.photo.jpg.part (on the server)\n"
+	want := "stfu: these partial files may remain:\n  /home/ana/dl/.big.iso.part\n  /pub/.photo.jpg.part (on the server)\n"
 	if out.String() != want {
 		t.Fatalf("wrote %q, want %q", out.String(), want)
 	}

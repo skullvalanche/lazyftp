@@ -27,7 +27,7 @@ func ParseTarget(arg, protocol string) (Connection, error) {
 		return Connection{}, fmt.Errorf("%q has an empty user before the @", arg)
 	}
 	if _, has := u.User.Password(); has {
-		return Connection{}, fmt.Errorf("a password cannot be given in the destination; lazyftp asks for it")
+		return Connection{}, fmt.Errorf("a password cannot be given in the destination; stfu_ftp asks for it")
 	}
 	if p := strings.Trim(u.Path, "/"); p != "" || u.RawQuery != "" || u.Fragment != "" {
 		return Connection{}, fmt.Errorf("%q: only user, host and port are accepted", arg)

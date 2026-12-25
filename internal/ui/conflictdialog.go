@@ -5,9 +5,9 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/transfer"
 	"github.com/mattn/go-runewidth"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/transfer"
 )
 
 type conflictOutcome int

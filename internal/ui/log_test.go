@@ -10,7 +10,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/shared"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 )
 
 func TestLogWritesEveryEntryToTheFile(t *testing.T) {

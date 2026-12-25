@@ -27,7 +27,7 @@ At most 5 transfers run at the same time. The rest wait their turn, in the order
 
 ## Answer questions about existing files
 
-When a file you transfer already exists at the destination, lazyftp asks before it writes anything. Nothing is queued until you answer.
+When a file you transfer already exists at the destination, stfu_ftp asks before it writes anything. Nothing is queued until you answer.
 
 | Key | What it does |
 |-----|--------------|
@@ -48,7 +48,7 @@ When you download on Windows and macOS, names that differ only in case count as 
 ## Cancel a transfer
 
 1. Press `c`. A list opens with the transfers that are running or queued.
-2. Choose one and press `Enter`. lazyftp asks you to confirm.
+2. Choose one and press `Enter`. stfu_ftp asks you to confirm.
 3. Press `Enter` again to cancel it, or `Esc` to go back.
 
 Cancelling a folder stops it at its next file and keeps the files already done. A cancelled transfer deletes the partial file it left behind and shows as cancelled in the Processes panel, not as an error.
@@ -57,27 +57,27 @@ Cancelling a folder stops it at its next file and keeps the files already done. 
 
 A folder transfer stops when it goes deeper than 64 folder levels or past 100,000 files and folders, so a server that lists a folder inside itself cannot keep it running forever. It can also stop past a total size, which has no limit unless you set one. Files already transferred stay, and the Log names the limit, for example `Stopped photos: more than 64 folder levels (max_transfer_depth)`. You set the limits in [Configuration](configuration.md).
 
-Before each download, lazyftp checks the free space on the local disk. A file that does not fit fails with `Not enough space for <name>`, and the rest of a folder goes on.
+Before each download, stfu_ftp checks the free space on the local disk. A file that does not fit fails with `Not enough space for <name>`, and the rest of a folder goes on.
 
 ## Quit with transfers running
 
-Press `q` or `Ctrl+C`. If transfers are running or queued, lazyftp says how many and asks first.
+Press `q` or `Ctrl+C`. If transfers are running or queued, stfu_ftp says how many and asks first.
 
 - `Enter` cancels them, waits up to 5 seconds for each to delete its partial file, and quits.
 - `Esc` goes back.
 - A second `Ctrl+C` quits at once.
 
-If a partial file may remain, because it could not be deleted in time or an upload could not be moved into place, lazyftp prints its path when the screen closes. With nothing in flight, `q` quits immediately.
+If a partial file may remain, because it could not be deleted in time or an upload could not be moved into place, stfu_ftp prints its path when the screen closes. With nothing in flight, `q` quits immediately.
 
 ## Resume after a restart
 
-Transfers that were still queued or running when you quit are written to `pending.toml`, next to `history.toml` in the config directory. The next time you connect to the same server, lazyftp lists them:
+Transfers that were still queued or running when you quit are written to `pending.toml`, next to `history.toml` in the config directory. The next time you connect to the same server, stfu_ftp lists them:
 
 - `Enter` queues them again as new transfers. A file that already exists is asked about as usual.
 - `d` discards them.
 - `Esc` keeps them for the next connection.
 
-To disconnect without quitting, press `Ctrl+X`. It is refused while a transfer is running, and nothing is written when you disconnect that way. A missing or unreadable file never stops lazyftp from starting.
+To disconnect without quitting, press `Ctrl+X`. It is refused while a transfer is running, and nothing is written when you disconnect that way. A missing or unreadable file never stops stfu_ftp from starting.
 
 ## Unsafe names
 

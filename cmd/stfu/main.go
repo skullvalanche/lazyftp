@@ -9,9 +9,9 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/config"
-	"github.com/MawCeron/lazyftp/internal/sshconfig"
-	"github.com/MawCeron/lazyftp/internal/ui"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
+	"github.com/skullvalanche/stfu_ftp/internal/sshconfig"
+	"github.com/skullvalanche/stfu_ftp/internal/ui"
 )
 
 // Set by the linker from the tag being built. A build from source keeps "dev".
@@ -31,7 +31,7 @@ func main() {
 	flag.Parse()
 
 	if *showVersion {
-		fmt.Println("lazyftp", version)
+		fmt.Println("stfu", version)
 		return
 	}
 
@@ -95,7 +95,7 @@ func main() {
 		defer f.Close()
 
 		// The file is appended to, so runs would otherwise run together.
-		fmt.Fprintf(f, "\n%s ---- lazyftp started ----\n", time.Now().Format(time.RFC3339))
+		fmt.Fprintf(f, "\n%s ---- stfu started ----\n", time.Now().Format(time.RFC3339))
 		logWriter = f
 	}
 
@@ -134,14 +134,14 @@ func reportLeftovers(w io.Writer, parts []string) {
 	if len(parts) == 0 {
 		return
 	}
-	fmt.Fprintln(w, "lazyftp: these partial files may remain:")
+	fmt.Fprintln(w, "stfu: these partial files may remain:")
 	for _, part := range parts {
 		fmt.Fprintf(w, "  %s\n", part)
 	}
 }
 
 // openLogFile appends to the log while keeping it private to the user running
-// lazyftp. The log records host names, user names, local and remote paths, and
+// stfu_ftp. The log records host names, user names, local and remote paths, and
 // with --verbose most of the FTP dialogue, so it should not be readable by
 // other local users.
 //
@@ -160,12 +160,12 @@ func openLogFile(path string) (*os.File, error) {
 }
 
 func usage() {
-	fmt.Fprint(os.Stderr, `usage: lazyftp [flags] [destination]
+	fmt.Fprint(os.Stderr, `usage: stfu [flags] [destination]
 
 destination is a saved connection (a favorite or a Host from ~/.ssh/config) or
 [ftp|ftps|sftp://][user@]host[:port]. Without a scheme or --protocol the port
 decides: none or 22 is SFTP, 990 is FTPS, anything else FTP. Passwords are never taken
-from the command line; lazyftp asks for them.
+from the command line; stfu asks for them.
 
 flags:
 `)
@@ -173,7 +173,7 @@ flags:
 }
 
 func usageError(format string, args ...any) {
-	fmt.Fprintf(os.Stderr, "lazyftp: "+format+"\n\n", args...)
+	fmt.Fprintf(os.Stderr, "stfu: "+format+"\n\n", args...)
 	usage()
 	os.Exit(2)
 }
@@ -199,6 +199,6 @@ func applyTheme(app ui.App, name string) ui.App {
 }
 
 func warnTheme(w io.Writer, err error, wait time.Duration) {
-	fmt.Fprintf(w, "lazyftp: %v\nlazyftp: starting with the default theme in %s (Ctrl+C to quit)\n", err, wait)
+	fmt.Fprintf(w, "stfu: %v\nstfu: starting with the default theme in %s (Ctrl+C to quit)\n", err, wait)
 	time.Sleep(wait)
 }

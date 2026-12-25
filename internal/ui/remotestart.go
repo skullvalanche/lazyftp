@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MawCeron/lazyftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
 )
 
 // remoteStartDir is where the Remote panel opens: the directory the server

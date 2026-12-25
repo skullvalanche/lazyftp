@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MawCeron/lazyftp/internal/client"
-	"github.com/MawCeron/lazyftp/internal/config"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
 )
 
 // connectWithPending connects the app to nas.lan as ana over SFTP, with a

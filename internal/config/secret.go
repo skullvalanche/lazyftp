@@ -7,7 +7,7 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-const service = "lazyftp"
+const service = "stfu_ftp"
 
 // ErrNoSecret means nothing is stored for the connection, or the system has no
 // keyring; either way the caller asks for the password.

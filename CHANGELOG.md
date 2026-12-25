@@ -1,11 +1,31 @@
 # Changelog
 
-All notable changes to lazyftp are recorded here.
+stfu_ftp is a fork of [lazyftp](https://github.com/MawCeron/lazyftp) by Mauricio Cerón. The entries
+from 0.5.1 down are lazyftp's history, kept as written. stfu_ftp's own changes are under Unreleased
+above them.
+
+All notable changes to stfu_ftp are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- Mouse support: click to focus panes and fields, double-click to open a folder or `..`, the wheel scrolls the pane under the pointer, drag the dividers to resize the panes, and click the sort label or its arrow to cycle the sort column or reverse its order.
+- A menu bar (`F10`) with File, Selection, Transfer, View and Help dropdowns, each item showing its key.
+- Fields in the connection dialog for the folders Remote and Local open once connected.
+- Clickable buttons in every dialog and prompt, styled like the menu bar titles.
+
+### Changed
+
+- Renamed to stfu_ftp, with its own `stfu_ftp` config folder and keyring service, so it can be installed beside lazyftp. The executable is `stfu` (built from `./cmd/stfu`).
+- SFTP is the default protocol; a destination with no scheme or port uses SFTP.
+- Delete, new folder, rename, permissions and go-to-path prompts are centered dialogs; the delete prompt names the folder it acts on.
+- The connection dialog's actions are buttons in the dialog; the status bar no longer repeats the form's keys.
+- The help screen aligns descriptions in one column and shows remapped keys from `[keys]`.
+- Long Log lines wrap instead of being cut.
 
 ### Fixed
 

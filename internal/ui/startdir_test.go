@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/model"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
 )
 
 // onlyLists is a server on which one folder exists besides the start one.

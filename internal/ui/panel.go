@@ -14,9 +14,9 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/shared"
 	"github.com/mattn/go-runewidth"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 )
 
 // Column widths for the size/date fields; degradation order (drop date,
@@ -617,7 +617,7 @@ func (p Panel) Update(msg tea.Msg) (Panel, tea.Cmd) {
 		}
 
 		// While a filter query is being typed, every key belongs to the
-		// list's own filter input -- none of lazyftp's bindings below
+		// list's own filter input -- none of stfu_ftp's bindings below
 		// (which include letters like "l"/"h"/"t"/"r" and space, and ":" to
 		// jump) may intercept it, or normal filter text couldn't be typed.
 		if !p.list.SettingFilter() {

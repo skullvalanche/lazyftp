@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/MawCeron/lazyftp/internal/config"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
 )
 
 func TestSetSort(t *testing.T) {

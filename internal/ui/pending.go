@@ -1,9 +1,9 @@
 package ui
 
 import (
-	"github.com/MawCeron/lazyftp/internal/config"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/transfer"
+	"github.com/skullvalanche/stfu_ftp/internal/config"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/transfer"
 	"slices"
 )
 

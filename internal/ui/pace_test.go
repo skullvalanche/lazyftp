@@ -8,7 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/MawCeron/lazyftp/internal/shared"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 )
 
 const mib = 1 << 20

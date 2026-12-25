@@ -7,8 +7,8 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/model"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
 )
 
 func send(a App, msg tea.Msg) (App, tea.Cmd) {

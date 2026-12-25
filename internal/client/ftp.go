@@ -18,8 +18,8 @@ import (
 	"time"
 
 	goftp "github.com/MawCeron/goftp"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/shared"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 )
 
 // implicitFTPSPort is where FTPS starts TLS as the connection opens, before

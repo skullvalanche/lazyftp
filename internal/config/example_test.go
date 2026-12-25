@@ -22,7 +22,7 @@ func TestExampleConfigSettingsAreRecognised(t *testing.T) {
 		t.Fatal(err)
 	}
 	if u := meta.Undecoded(); len(u) > 0 {
-		t.Errorf("settings lazyftp would ignore: %v", u)
+		t.Errorf("settings stfu_ftp would ignore: %v", u)
 	}
 	if !c.TabCyclesAll || len(c.KeyBindings) == 0 || len(c.Connections) == 0 {
 		t.Errorf("example is missing settings: %+v", c)

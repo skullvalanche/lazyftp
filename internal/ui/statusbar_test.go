@@ -5,10 +5,10 @@ import (
 	"testing"
 
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/client"
-	"github.com/MawCeron/lazyftp/internal/model"
-	"github.com/MawCeron/lazyftp/internal/shared"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/skullvalanche/stfu_ftp/internal/client"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/shared"
 )
 
 func screenLines(a App) []string {
@@ -25,7 +25,7 @@ func TestBarsLayout(t *testing.T) {
 	if len(lines) != 30 {
 		t.Fatalf("%d lines", len(lines))
 	}
-	for _, want := range []string{" File   Selection   Transfer   View   Help ", "lazyftp  dev"} {
+	for _, want := range []string{" File   Selection   Transfer   View   Help ", "stfu_ftp  dev"} {
 		if !strings.Contains(lines[0], want) {
 			t.Errorf("top line lacks %q: %q", want, lines[0])
 		}

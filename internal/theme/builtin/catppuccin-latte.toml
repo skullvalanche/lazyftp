@@ -1,7 +1,7 @@
 # Catppuccin Latte, https://github.com/catppuccin/catppuccin (MIT).
 # Selected with: theme = "catppuccin-latte"
 # The colors are Latte's own, which are pastel by design: several read below the
-# 4.5:1 lazyftp's default palette holds itself to. A theme is a matter of taste.
+# 4.5:1 stfu_ftp's default palette holds itself to. A theme is a matter of taste.
 name = "catppuccin-latte"
 
 [light]

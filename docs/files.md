@@ -12,7 +12,7 @@ How to move around the Local and Remote panels, find a file, select several, and
 | Switch between the Local and Remote panels | `Tab` |
 | Read the folder again | `r` |
 
-The Local panel starts in the directory you ran lazyftp from. The Remote panel starts where the server puts you after login.
+The Local panel starts in the directory you ran stfu_ftp from. The Remote panel starts where the server puts you after login.
 
 To go straight to a path, press `:`, type it and press `Enter`. `Esc` cancels. A path that starts with `/` is taken as it is, and anything else is relative to the folder you are in. In the Local panel, `~` stands for your home directory.
 
@@ -30,7 +30,7 @@ Press `F10` or click a title on the top line. Arrows move, `Enter` runs the item
 - Double-click to open a folder, or to see a file's details, as `Enter` does.
 - Double-click `..` above the list to go to the parent folder.
 - The wheel works on the panel under the pointer without moving the focus. It moves the cursor in the file panels and scrolls Log and Processes.
-- Drag a divider to resize the panes: the line between Local and Remote, the line between Processes and Log, the line above Processes and Log, and in a window under 80 columns the line between the stacked Processes and Log. Each divider moves on its own. Panes keep a minimum size, and the layout resets when lazyftp restarts.
+- Drag a divider to resize the panes: the line between Local and Remote, the line between Processes and Log, the line above Processes and Log, and in a window under 80 columns the line between the stacked Processes and Log. Each divider moves on its own. Panes keep a minimum size, and the layout resets when stfu_ftp restarts.
 
 ## Find a file
 
@@ -40,7 +40,7 @@ Press `s` to cycle the sort column between Name, Size and Date, and `S` to rever
 
 Hidden files, the ones whose names start with a dot, are not shown. `Ctrl+H` shows or hides them, one panel at a time.
 
-To see what differs between the two sides, start lazyftp with `--highlight-diff`. It marks files that are on only one side, or that have a different size.
+To see what differs between the two sides, start stfu_ftp with `--highlight-diff`. It marks files that are on only one side, or that have a different size.
 
 ## Select several files
 
@@ -64,7 +64,7 @@ Deleting a folder removes everything inside it, and there is no trash: a deleted
 
 ## Change permissions
 
-This works on the Remote panel over SFTP. With FTP or FTPS, lazyftp reports that permissions can only be changed over SFTP.
+This works on the Remote panel over SFTP. With FTP or FTPS, stfu_ftp reports that permissions can only be changed over SFTP.
 
 1. Select or mark the remote files and press `m`.
 2. The input on the path line starts with the current permissions in octal, such as `644`. On a symbolic link, and on a file with mode `000`, it starts empty, because the listing does not report a usable mode.

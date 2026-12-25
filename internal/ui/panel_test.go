@@ -12,7 +12,7 @@ import (
 
 	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
-	"github.com/MawCeron/lazyftp/internal/model"
+	"github.com/skullvalanche/stfu_ftp/internal/model"
 )
 
 // runFilterCmd runs a command returned from a Panel and feeds any resulting
@@ -917,7 +917,7 @@ func TestFileDelegateShowsNoSizeForDirectories(t *testing.T) {
 }
 
 func TestRemotePathsStayPOSIX(t *testing.T) {
-	// Remote paths are POSIX regardless of the host lazyftp runs on, so these
+	// Remote paths are POSIX regardless of the host stfu_ftp runs on, so these
 	// expectations are literal on every platform.
 	cases := []struct {
 		name        string

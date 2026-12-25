@@ -5,7 +5,7 @@ import (
 	"os"
 
 	"charm.land/lipgloss/v2"
-	"github.com/MawCeron/lazyftp/internal/theme"
+	"github.com/skullvalanche/stfu_ftp/internal/theme"
 )
 
 // Semantic color tokens, defaulting to the dark palette (the common case)

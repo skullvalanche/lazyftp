@@ -1,3 +1,3 @@
 # demo blog
 
-Fixture content for lazyftp's README GIF -- see assets/demo.tape.
+Fixture content for stfu_ftp's README GIF -- see assets/demo.tape.

@@ -1,5 +1,5 @@
 # A theme that needs a specific background: Turbo Pascal blue.
-# background asks the terminal for it while lazyftp runs, and because it is set
+# background asks the terminal for it while stfu_ftp runs, and because it is set
 # in [dark] only, this palette is used whatever the terminal's own background is.
 
 [dark]
