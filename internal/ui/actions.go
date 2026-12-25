@@ -131,3 +131,36 @@ func (p Panel) toggleHidden() (Panel, tea.Cmd) {
 	p.showHidden = !p.showHidden
 	return p.resort()
 }
+
+func (a App) showHelp() App {
+	a.helpOpen, a.helpOffset = true, 0
+	return a
+}
+
+func (a App) openConnect() App {
+	a.focus = focusConnectionBar
+	return a
+}
+
+func (a App) openFavorites() App {
+	a = a.openConnect()
+	a.connBar = a.connBar.openFavorites()
+	return a
+}
+
+func (a App) openRecent() App {
+	a = a.openConnect()
+	a.connBar = a.connBar.openRecent()
+	return a
+}
+
+// onPanel applies f to the focused file panel, if one has the focus.
+func (a App) onPanel(f func(Panel) (Panel, tea.Cmd)) (App, tea.Cmd) {
+	p := a.filePanel(a.focus)
+	if p == nil {
+		return a, nil
+	}
+	var cmd tea.Cmd
+	*p, cmd = f(*p)
+	return a, cmd
+}

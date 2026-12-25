@@ -277,3 +277,20 @@ func (c ConnectionBar) saveView(maxWidth int) string {
 	body := labelStyle.Render("Name:") + " " + c.name.View() + "\n\n" + pass
 	return dialogBox("Save Favorite", body, width)
 }
+
+// openFavorites and openRecent stay on the form when there is nothing to list.
+func (c ConnectionBar) openFavorites() ConnectionBar {
+	if len(c.favorites)+len(c.sshHosts) > 0 {
+		c.mode = modeList
+		c.cursor = 0
+	}
+	return c
+}
+
+func (c ConnectionBar) openRecent() ConnectionBar {
+	if len(c.recent) > 0 {
+		c.mode = modeHistory
+		c.cursor = 0
+	}
+	return c
+}

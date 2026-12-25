@@ -499,8 +499,7 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if a.focus != focusConnectionBar && !jumping && !filtering {
 			switch {
 			case key.Matches(msg, keyHelp):
-				a.helpOpen, a.helpOffset = true, 0
-				return a, nil
+				return a.showHelp(), nil
 
 			case key.Matches(msg, keyUpload):
 				return a.handleDirectTransfer("Local", a.local.markedFiles())
@@ -515,8 +514,7 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		switch {
 		case key.Matches(msg, keyConnect):
-			a.focus = focusConnectionBar
-			return a, nil
+			return a.openConnect(), nil
 		case key.Matches(msg, keyDisconnect) && a.connected && !jumping && !filtering:
 			return a.handleDisconnect()
 		// Tab stays within whichever group has focus -- Local/Remote or

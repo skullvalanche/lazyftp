@@ -133,18 +133,10 @@ func (c ConnectionBar) Update(msg tea.Msg) (ConnectionBar, tea.Cmd) {
 
 		switch {
 		case key.Matches(msg, keyFavorites):
-			if len(c.favorites)+len(c.sshHosts) > 0 {
-				c.mode = modeList
-				c.cursor = 0
-			}
-			return c, nil
+			return c.openFavorites(), nil
 
 		case key.Matches(msg, keyHistory):
-			if len(c.recent) > 0 {
-				c.mode = modeHistory
-				c.cursor = 0
-			}
-			return c, nil
+			return c.openRecent(), nil
 
 		case key.Matches(msg, keySaveFavorite):
 			if c.inputs[fieldHost].Value() != "" {
