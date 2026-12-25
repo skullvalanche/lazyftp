@@ -10,7 +10,7 @@ history of the original project up to 0.5.1 is in
 [lazyftp's changelog](https://github.com/MawCeron/lazyftp/blob/main/CHANGELOG.md); this file starts
 with the fork.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-25
 
 ### Added
 
