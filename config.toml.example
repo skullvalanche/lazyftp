@@ -1,0 +1,37 @@
+# Example lazyftp configuration. Copy it, remove the "#" from the settings you
+# want, and either save it as config.toml in your user config directory or
+# pass it with --config. Restart lazyftp after a change.
+#
+# All options: docs/configuration.md. All key names: docs/keybindings.md.
+
+# Top-level settings go here, above any [section] header. Below a header
+# they are silently ignored.
+
+# A theme name, without ".toml". See docs/theming.md.
+#theme = "catppuccin-mocha"
+
+# Transfers that run at once, at most 10.
+#max_transfers = 5
+
+# Limits on one folder transfer. A byte limit of 0 means none.
+#max_transfer_depth = 64
+#max_transfer_entries = 100000
+#max_transfer_bytes = 0
+
+# Tab loops through all four panes; Shift+Tab loops backwards.
+#tab_cycles_all = true
+
+# Key overrides replace the defaults, so repeat any default you want to keep.
+# Separate several keys with spaces.
+#[keys]
+#open = "right enter l"
+#up = "left - backspace h"
+
+# Saved favorites. Passwords are never stored in this file.
+#[[connections]]
+#name = "nas"
+#host = "nas.example.com"
+#user = "admin"
+#port = 22
+#protocol = "sftp"
+#identity_file = "~/.ssh/id_ed25519"

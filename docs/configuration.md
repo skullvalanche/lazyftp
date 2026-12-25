@@ -25,7 +25,7 @@ The destination can be a favorite, a `Host` from `~/.ssh/config`, `user@host`, `
 
 ## config.toml
 
-`config.toml` sits in the config directory (see below). It holds your favorites and these options, all optional.
+`config.toml` sits in the config directory (see below). It holds your favorites and these options, all optional. [config.toml.example](../config.toml.example) is a starting point you can copy.
 
 | Option | Default | What it does |
 |--------|---------|--------------|
