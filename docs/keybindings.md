@@ -23,6 +23,7 @@ Anywhere:
 
 | Name | Default | What it does |
 |------|---------|--------------|
+| `tab_cycles_all` | `false` | When true, `Tab` and `Shift+Tab` cycle through all four panes in a single loop (Local → Remote → Processes → Log) rather than staying within the Local/Remote and Log/Processes pairs. |
 | `quit` | `q` `Q` | Quit. Asks first if transfers are running |
 | `help` | `?` | Open the help screen |
 | `connect` | `Ctrl+L` | Open the connection dialog |

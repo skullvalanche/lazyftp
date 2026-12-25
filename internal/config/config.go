@@ -43,6 +43,12 @@ type Config struct {
 	// to use instead, e.g. [keys] quit = "ctrl+c". Absent or nil means
 	// the built-in defaults are used unchanged.
 	KeyBindings map[string]string `toml:"keys,omitempty"`
+
+	// TabCyclesAll switches Tab from cycling within the current panel pair
+	// (Local/Remote or Log/Processes) to cycling through all four panes in
+	// a single loop: Local, Remote, Processes, Log. Shift+Tab runs the same
+	// loop backwards. False, the default, keeps the pair behaviour.
+	TabCyclesAll bool `toml:"tab_cycles_all,omitempty"`
 }
 
 const (

@@ -571,25 +571,51 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// behind stays stuck in an unfinished filter/jump that swallows
 			// its other keys until someone tabs back to finish or cancel it.
 			if a.focus != focusConnectionBar && !jumping && !filtering {
-				switch a.focus {
-				case focusLocal:
-					a.focus = focusRemote
-				case focusRemote:
-					a.focus = focusLocal
-				case focusLog:
-					a.focus = focusProcesses
-				case focusProcesses:
-					a.focus = focusLog
+				if a.cfg.TabCyclesAll {
+					switch a.focus {
+					case focusLocal:
+						a.focus = focusRemote
+					case focusRemote:
+						a.focus = focusProcesses
+					case focusProcesses:
+						a.focus = focusLog
+					case focusLog:
+						a.focus = focusLocal
+					}
+				} else {
+					switch a.focus {
+					case focusLocal:
+						a.focus = focusRemote
+					case focusRemote:
+						a.focus = focusLocal
+					case focusLog:
+						a.focus = focusProcesses
+					case focusProcesses:
+						a.focus = focusLog
+					}
 				}
 				return a, nil
 			}
 		case key.Matches(msg, keySwitchZone):
 			if a.focus != focusConnectionBar && !jumping && !filtering {
-				switch a.focus {
-				case focusLocal, focusRemote:
-					a.focus = focusProcesses
-				default:
-					a.focus = focusLocal
+				if a.cfg.TabCyclesAll {
+					switch a.focus {
+					case focusLocal:
+						a.focus = focusLog
+					case focusLog:
+						a.focus = focusProcesses
+					case focusProcesses:
+						a.focus = focusRemote
+					case focusRemote:
+						a.focus = focusLocal
+					}
+				} else {
+					switch a.focus {
+					case focusLocal, focusRemote:
+						a.focus = focusProcesses
+					default:
+						a.focus = focusLocal
+					}
 				}
 				return a, nil
 			}

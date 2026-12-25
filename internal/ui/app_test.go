@@ -535,6 +535,35 @@ func TestShiftTabSwitchesGroups(t *testing.T) {
 	}
 }
 
+// With tab_cycles_all = true, Tab cycles through all four panes in one
+// loop (Local → Remote → Processes → Log → Local), and Shift+Tab runs
+// the same loop backwards.
+func TestTabCyclesAllViaConfig(t *testing.T) {
+	a := NewApp(nil, false, nil, "dev", false)
+	a.cfg.TabCyclesAll = true
+	a.focus = focusLocal
+
+	// Tab: Local → Remote → Processes → Log → Local (full loop)
+	byTab := []focus{focusRemote, focusProcesses, focusLog, focusLocal}
+	for i, w := range byTab {
+		model, _ := a.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+		a = model.(App)
+		if a.focus != w {
+			t.Fatalf("Tab %d: focus = %v, want %v", i+1, a.focus, w)
+		}
+	}
+
+	// Shift+Tab: the reverse loop from Local: Local → Log → Processes → Remote → Local
+	byShift := []focus{focusLog, focusProcesses, focusRemote, focusLocal}
+	for i, w := range byShift {
+		model, _ := a.Update(shiftTab)
+		a = model.(App)
+		if a.focus != w {
+			t.Fatalf("Shift+Tab %d: focus = %v, want %v", i+1, a.focus, w)
+		}
+	}
+}
+
 // Scrolling keys must reach the Processes panel's viewport only while it
 // has focus, mirroring the same isolation Log already gets.
 func TestProcessesScrollKeysOnlyReachTheViewportWhenFocused(t *testing.T) {
