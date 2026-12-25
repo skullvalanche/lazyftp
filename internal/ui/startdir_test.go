@@ -49,10 +49,12 @@ func TestConfiguredLocalDir(t *testing.T) {
 	if err != nil {
 		t.Skip(err)
 	}
+	abs := filepath.Join(t.TempDir(), "x")
+	start := filepath.Join(t.TempDir(), "start")
 	for want, dir := range map[string]string{
-		"/tmp/x": "/tmp/x", "~": home, "~/x": filepath.Join(home, "x"), "sub": "/start/sub",
+		abs: abs, "~": home, "~/x": filepath.Join(home, "x"), "sub": filepath.Join(start, "sub"),
 	} {
-		if got := configuredLocalDir(want, "/start"); got != dir {
+		if got := configuredLocalDir(want, start); got != dir {
 			t.Errorf("%q: got %q, want %q", want, got, dir)
 		}
 	}

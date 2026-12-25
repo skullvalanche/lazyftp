@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -16,7 +17,7 @@ func screen(a App) string { return strings.Join(screenLines(a), "\n") }
 
 func TestPromptIsAnOverlay(t *testing.T) {
 	a := typed(mouseApp(120, 3), dKey)
-	for _, want := range []string{"Delete — Local", "from Local?", "/home/me"} {
+	for _, want := range []string{"Delete — Local", "from Local?", filepath.Clean("/home/me")} {
 		if !strings.Contains(screen(a), want) {
 			t.Errorf("screen lacks %q", want)
 		}

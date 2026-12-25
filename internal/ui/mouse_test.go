@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -91,7 +92,7 @@ func TestDoubleClickOpensDirectory(t *testing.T) {
 	if cmd == nil {
 		t.Fatal("no command")
 	}
-	if got := cmd(); got != (NavigateMsg{Panel: a.local.title, Path: "/home/me/ldir"}) {
+	if got := cmd(); got != (NavigateMsg{Panel: a.local.title, Path: filepath.Join("/home/me", "ldir")}) {
 		t.Fatalf("got %#v", got)
 	}
 }
@@ -124,7 +125,7 @@ func TestDoubleClickDotDotGoesToParent(t *testing.T) {
 	if cmd == nil {
 		t.Fatal("no command")
 	}
-	if got := cmd(); got != (NavigateMsg{Panel: a.local.title, Path: "/home"}) {
+	if got := cmd(); got != (NavigateMsg{Panel: a.local.title, Path: filepath.Dir("/home/me")}) {
 		t.Fatalf("got %#v", got)
 	}
 	if n := len(a.local.list.Items()); n != 4 {
