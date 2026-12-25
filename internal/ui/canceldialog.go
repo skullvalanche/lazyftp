@@ -86,12 +86,12 @@ func (d cancelDialog) View(maxWidth int) string {
 	inner := borderInteriorWidth(width)
 
 	if d.confirm.ID != 0 {
-		return dialogBox("Cancel Transfer", d.question(inner), width)
+		body := d.question(inner) + "\n\n" + buttonRow(App{cancelling: &d}.cancelButtons(), inner)
+		return dialogBox("Cancel Transfer", body, width)
 	}
 
 	cursor := max(0, d.index())
-	start := max(0, min(cursor-favoritesVisible+1, len(d.jobs)-favoritesVisible))
-	end := min(len(d.jobs), start+favoritesVisible)
+	start, end := d.listWindow()
 
 	muted := lipgloss.NewStyle().Foreground(colorMuted)
 	rows := make([]string, 0, end-start)
@@ -113,7 +113,8 @@ func (d cancelDialog) View(maxWidth int) string {
 			rows = append(rows, "  "+line+muted.Render(tag))
 		}
 	}
-	return dialogBox("Cancel Transfer", strings.Join(rows, "\n"), width)
+	body := strings.Join(rows, "\n") + "\n\n" + buttonRow(App{cancelling: &d}.cancelButtons(), inner)
+	return dialogBox("Cancel Transfer", body, width)
 }
 
 func (d cancelDialog) question(width int) string {
@@ -130,4 +131,22 @@ func jobName(j transfer.ActiveJob) string {
 		return j.Name + "/"
 	}
 	return j.Name
+}
+
+// listWindow is the span of jobs the list shows, keeping the cursor in view.
+func (d cancelDialog) listWindow() (start, end int) {
+	cursor := max(0, d.index())
+	start = max(0, min(cursor-favoritesVisible+1, len(d.jobs)-favoritesVisible))
+	return start, min(len(d.jobs), start+favoritesVisible)
+}
+
+// clickRow selects the job on a line counted from the dialog's top border.
+func (d cancelDialog) clickRow(line int) (cancelDialog, bool) {
+	start, end := d.listWindow()
+	i := start + line - 1
+	if i < start || i >= end {
+		return d, false
+	}
+	d.selected = d.jobs[i].ID
+	return d, true
 }

@@ -2,6 +2,8 @@
 
 How to connect to a server with FTP, FTPS or SFTP, and how to reconnect to it later without typing everything again.
 
+You can do all of this with the mouse: click a field, the protocol arrows or a button. In Favorites and Recent, click to select and double-click to connect. While a connection is being made, the status bar has a Cancel button.
+
 ## Open the connection dialog
 
 Press `Ctrl+L`, or run `lazyftp` with no destination.

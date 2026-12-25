@@ -217,7 +217,8 @@ func (c ConnectionBar) replaceView(maxWidth int) string {
 		return label.Render(l) + runewidth.Truncate(describe(f), inner-len(l), "...")
 	}
 	body := fmt.Sprintf("A favorite named %q already exists.", c.pending.Conn.Name) + "\n\n" +
-		line("Current: ", old) + "\n" + line("New:     ", c.pending.Conn)
+		line("Current: ", old) + "\n" + line("New:     ", c.pending.Conn) + "\n\n" +
+		buttonRow(App{connBar: c}.connButtons(), inner)
 	return dialogBox("Replace Favorite", body, width)
 }
 
@@ -230,8 +231,7 @@ func (c ConnectionBar) listView(maxWidth int) string {
 	inner := borderInteriorWidth(width)
 
 	items := c.items()
-	start := max(0, min(c.cursor-favoritesVisible+1, len(items)-favoritesVisible))
-	end := min(len(items), start+favoritesVisible)
+	start, end := c.listWindow()
 
 	rows := make([]string, 0, favoritesVisible+3)
 	for i := start; i < end; i++ {
@@ -257,7 +257,7 @@ func (c ConnectionBar) listView(maxWidth int) string {
 	if c.mode == modeHistory {
 		title = "Recent"
 	}
-	body := strings.Join(rows, "\n")
+	body := strings.Join(rows, "\n") + "\n\n" + buttonRow(App{connBar: c}.connButtons(), inner)
 	return dialogBox(title, body, width)
 }
 
@@ -274,7 +274,8 @@ func (c ConnectionBar) saveView(maxWidth int) string {
 		pass = "remember password " + box
 	}
 
-	body := labelStyle.Render("Name:") + " " + c.name.View() + "\n\n" + pass
+	body := labelStyle.Render("Name:") + " " + c.name.View() + "\n\n" + pass + "\n\n" +
+		buttonRow([]button{keyButton("Save", keySaveConfirm), keyButton("Back", keyBack)}, borderInteriorWidth(width))
 	return dialogBox("Save Favorite", body, width)
 }
 
@@ -293,4 +294,22 @@ func (c ConnectionBar) openRecent() ConnectionBar {
 		c.cursor = 0
 	}
 	return c
+}
+
+// listWindow is the span of items the list shows, keeping the cursor in view.
+func (c ConnectionBar) listWindow() (start, end int) {
+	n := len(c.items())
+	start = max(0, min(c.cursor-favoritesVisible+1, n-favoritesVisible))
+	return start, min(n, start+favoritesVisible)
+}
+
+// clickRow selects the row on a line counted from the dialog's top border.
+func (c ConnectionBar) clickRow(line int) (ConnectionBar, bool) {
+	start, end := c.listWindow()
+	i := start + line - 1
+	if i < start || i >= end {
+		return c, false
+	}
+	c.cursor = i
+	return c, true
 }

@@ -263,13 +263,13 @@ func (c ConnectionBar) formLayout(maxWidth int) (body string, width int) {
 		row("Key", c.inputs[fieldKey]),
 	}
 
-	hint := lipgloss.NewStyle().Foreground(colorMuted).Render("Enter connect · Esc cancel")
-	gap := "\n\n\n"
+	buttons := buttonRow(formButtons(), borderInteriorWidth(width))
+	gap := "\n\n"
 	if c.protocol == client.FTP {
 		warning := lipgloss.NewStyle().Foreground(colorError).Width(borderInteriorWidth(width)).Render(plainFTPWarning)
-		gap = "\n\n" + warning + "\n\n"
+		gap = "\n\n" + warning + "\n" // no blank below: the dialog has no row to spare
 	}
-	return strings.Join(fields, "\n") + gap + hint, width
+	return strings.Join(fields, "\n") + gap + buttons, width
 }
 
 // focusFieldAt focuses the form field at screen coordinates (x, y), if the

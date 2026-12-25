@@ -2,6 +2,8 @@
 
 How to upload and download files, follow their progress, answer questions about files that already exist, cancel a transfer, and quit or reconnect with transfers unfinished.
 
+With the mouse, every question here has buttons, the "apply to all" box can be clicked, and in the cancel dialog a click selects a transfer.
+
 ## Upload and download
 
 1. Put the cursor on the file or folder you want to send, or press `Space` on several to mark them.

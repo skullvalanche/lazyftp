@@ -57,7 +57,7 @@ func TestStatusBarShowsDialogKeys(t *testing.T) {
 func TestStatusBarFilterApplied(t *testing.T) {
 	a := mouseApp(120, 3)
 	a.local.list.SetFilterText("file")
-	if line := lastLine(a); !strings.Contains(line, "esc clear filter") {
+	if line := lastLine(a); !strings.Contains(line, "[ Clear (esc) ]") {
 		t.Fatalf("status bar: %q", line)
 	}
 }

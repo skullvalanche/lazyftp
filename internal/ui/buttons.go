@@ -1,7 +1,9 @@
 package ui
 
 import (
+	"strconv"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -16,11 +18,19 @@ import (
 type button struct {
 	label string
 	press tea.KeyPressMsg
+	// prepare runs before the press, for a key that needs a field focused.
+	prepare func(App) App
+	// row and line make a list row clickable: it has no label, only the line of
+	// the dialog it is on.
+	row  func(App) (App, tea.Cmd)
+	line int
 }
 
 func keyButton(word string, b key.Binding) button {
 	bound := b.Keys()[0]
-	return button{label: "[ " + word + " (" + bound + ") ]", press: keyPress(bound)}
+	// ^o rather than ctrl+o, as the dialogs are narrow.
+	shown := strings.Replace(bound, "ctrl+", "^", 1)
+	return button{label: "[ " + word + " (" + shown + ") ]", press: keyPress(bound)}
 }
 
 // helpButton takes its word from the binding's help text.
@@ -68,6 +78,9 @@ func buttonRow(buttons []button, width int) string {
 	var lines []string
 	line, used := "", 0
 	for _, b := range buttons {
+		if b.row != nil {
+			continue
+		}
 		w := lipgloss.Width(b.label)
 		if used > 0 && used+1+w > width {
 			lines, line, used = append(lines, line), "", 0
@@ -99,7 +112,7 @@ func (a App) activeDialog() (view string, buttons []button, ok bool) {
 			_, panelH, bottomH := a.heights()
 			return helpScreenView(a.width, panelH+bottomH, a.helpOffset), helpButtons(), true
 		}
-		return a.connBar.View(a.width), nil, true
+		return a.connBar.View(a.width), a.connButtons(), true
 	}
 
 	switch p := a.promptPanel(); {
@@ -116,7 +129,7 @@ func (a App) activeDialog() (view string, buttons []button, ok bool) {
 	case a.hostKey != nil:
 		return hostKeyView(*a.hostKey, a.width), hostKeyButtons(), true
 	case a.cancelling != nil:
-		return a.cancelling.View(a.width), nil, true
+		return a.cancelling.View(a.width), a.cancelButtons(), true
 	case a.enqueueing != nil:
 		buttons = conflictButtons(a.enqueueing.keys())
 		if box := a.enqueueing.box(); box != "" {
@@ -149,6 +162,12 @@ func (a App) buttonAt(view string, buttons []button, x, y int) (button, bool) {
 	}
 	line := lines[y-oy]
 	for _, b := range buttons {
+		if b.row != nil {
+			if y-oy == b.line && x > ox && x < ox+lipgloss.Width(view)-1 {
+				return b, true
+			}
+			continue
+		}
 		if i := strings.Index(line, b.label); i >= 0 {
 			start := ox + ansi.StringWidth(line[:i])
 			if x >= start && x < start+lipgloss.Width(b.label) {
@@ -203,4 +222,119 @@ func (p Panel) promptButtons() []button {
 		return nil
 	}
 	return []button{helpButton(confirm), helpButton(cancel)}
+}
+
+// press runs what a clicked button stands for.
+func (a App) press(b button) (tea.Model, tea.Cmd) {
+	if b.row != nil {
+		return b.row(a)
+	}
+	a.lastClick = rowClick{}
+	if b.prepare != nil {
+		a = b.prepare(a)
+	}
+	return a.Update(b.press)
+}
+
+func (a App) connButtons() []button {
+	c := a.connBar
+	switch c.mode {
+	case modeList, modeHistory:
+		buttons := []button{keyButton("Edit", keyListChange)}
+		if c.mode == modeList && c.cursor < len(c.favorites) {
+			buttons = append(buttons, keyButton("Delete", keyListRemove))
+		}
+		buttons = append(buttons, keyButton("Back", keyBack))
+		start, end := c.listWindow()
+		for i := start; i < end; i++ {
+			buttons = append(buttons, button{line: 1 + i - start, row: rowSelects(1 + i - start)})
+		}
+		return buttons
+	case modeSave:
+		buttons := []button{keyButton("Save", keySaveConfirm), keyButton("Back", keyBack)}
+		if c.inputs[fieldPass].Value() != "" {
+			buttons = append(buttons, button{label: "remember password", press: keyPress(keyToggleStore.Keys()[0])})
+		}
+		return buttons
+	case modeReplace:
+		return []button{keyButton("Replace", keyReplaceOK), keyButton("Back", keyBack)}
+	}
+	protocol := func(a App) App {
+		a.connBar = a.connBar.blur()
+		a.connBar.focused = fieldProtocol
+		return a
+	}
+	return append(formButtons(),
+		button{label: "◂", press: keyPress(keyProtocolPrev.Keys()[0]), prepare: protocol},
+		button{label: "▸", press: keyPress(keyProtocolNext.Keys()[0]), prepare: protocol})
+}
+
+func formButtons() []button {
+	return []button{
+		keyButton("Connect", keySubmit), keyButton("Favorites", keyFavorites), keyButton("Recent", keyHistory),
+		keyButton("Save", keySaveFavorite), keyButton("Close", keyCancelConnection),
+	}
+}
+
+// rowSelects moves the favorites cursor to a row; a second click on it in time
+// connects, as Enter does.
+func rowSelects(line int) func(App) (App, tea.Cmd) {
+	return func(a App) (App, tea.Cmd) {
+		bar, ok := a.connBar.clickRow(line)
+		if !ok {
+			return a, nil
+		}
+		a.connBar = bar
+		last, now := a.lastClick, time.Now()
+		name := strconv.Itoa(bar.cursor)
+		if last.panel == focusConnectionBar && last.name == name && now.Sub(last.at) <= doubleClickWithin {
+			a.lastClick = rowClick{}
+			next, cmd := a.Update(keyPress(keySubmit.Keys()[0]))
+			return next.(App), cmd
+		}
+		a.lastClick = rowClick{panel: focusConnectionBar, name: name, at: now}
+		return a, nil
+	}
+}
+
+func (a App) cancelButtons() []button {
+	d := a.cancelling
+	if d.confirm.ID != 0 {
+		return []button{keyButton("Yes, cancel", keyCancelConfirm), keyButton("Back", keyBack)}
+	}
+	buttons := []button{keyButton("Cancel selected", keyCancelPick), keyButton("Close", keyCancelClose)}
+	start, end := d.listWindow()
+	for i := start; i < end; i++ {
+		line := 1 + i - start
+		buttons = append(buttons, button{line: line, row: func(a App) (App, tea.Cmd) {
+			if next, ok := a.cancelling.clickRow(line); ok {
+				a.cancelling = &next
+			}
+			return a, nil
+		}})
+	}
+	return buttons
+}
+
+// statusButtons are the status bar's: what ends a connection attempt or a
+// filter.
+func (a App) statusButtons() []button {
+	switch {
+	case a.quit != nil || a.pending != nil || a.hostKey != nil || len(a.conflicts) > 0:
+		return nil
+	case a.connecting:
+		return []button{keyButton("Cancel", keyCancelConnecting)}
+	case a.dialogOpen() || a.focus == focusConnectionBar:
+		return nil
+	}
+	p := a.focusedPanel()
+	switch {
+	case p == nil:
+		return nil
+	case p.Filtering():
+		return []button{keyButton("Apply", keySubmit), keyButton("Clear", keyEsc)}
+	case p.HasFilter():
+		return []button{keyButton("Clear", keyEsc)}
+	}
+	return nil
 }

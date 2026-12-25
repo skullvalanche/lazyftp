@@ -69,9 +69,11 @@ func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 	// A terminal too small to draw the dialog has no buttons to hit.
 	if view, buttons, ok := a.activeDialog(); ok && !a.tooSmall() {
 		if b, hit := a.buttonAt(view, buttons, m.X, m.Y); hit {
-			a.lastClick = rowClick{}
-			return a.Update(b.press)
+			return a.press(b)
 		}
+	}
+	if b, hit := a.statusButtonAt(m.X, m.Y); hit {
+		return a.press(b)
 	}
 	if a.dialogOpen() {
 		return a, nil

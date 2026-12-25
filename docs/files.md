@@ -25,6 +25,8 @@ Press `F10` or click a title on the top line. Arrows move, `Enter` runs the item
 ## Use the mouse
 
 - Click a file to select it and focus its panel.
+- Delete, new folder, rename, permissions and go to path ask in a dialog. Every dialog has buttons you can click, labelled with their keys.
+- While you type a filter, and after you apply it, the status bar has buttons to apply or clear it.
 - Double-click to open a folder, or to see a file's details, as `Enter` does.
 - Double-click `..` above the list to go to the parent folder.
 - The wheel works on the panel under the pointer without moving the focus. It moves the cursor in the file panels and scrolls Log and Processes.

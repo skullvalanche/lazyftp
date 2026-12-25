@@ -2,10 +2,10 @@ package ui
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"charm.land/bubbles/v2/key"
-	"charm.land/bubbles/v2/list"
 	"charm.land/lipgloss/v2"
 	"github.com/MawCeron/lazyftp/internal/client"
 	"github.com/MawCeron/lazyftp/internal/shared"
@@ -36,7 +36,6 @@ func (a App) menuBarView() string {
 // contextKeys are the answers to whatever is waiting for one: a dialog, a
 // prompt or a filter. It is nil when nothing is.
 func (a App) contextKeys() []key.Binding {
-	p := a.focusedPanel()
 	km := footerKeyMap{
 		focus:        a.focus,
 		connecting:   a.connecting,
@@ -51,16 +50,34 @@ func (a App) contextKeys() []key.Binding {
 		conflict:     a.conflictKeys(),
 		barMode:      a.connBar.mode,
 	}
-	if keys := km.ShortHelp(); len(keys) > 0 {
-		return keys
+	return km.ShortHelp()
+}
+
+// statusButtonsView draws the status bar's buttons.
+func statusButtonsView(buttons []button) string {
+	style := lipgloss.NewStyle().Background(colorBarBg).Foreground(colorAccent).Bold(true)
+	var view string
+	for _, b := range buttons {
+		view += style.Render(b.label + " ")
 	}
-	if p != nil && p.Filtering() {
-		return []key.Binding{
-			key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "apply filter")),
-			key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "clear filter")),
+	return view
+}
+
+// statusButtonAt is the status bar button drawn at a screen position.
+func (a App) statusButtonAt(x, y int) (button, bool) {
+	if y != a.height-1 || a.tooSmall() {
+		return button{}, false
+	}
+	line := ansi.Strip(a.statusBarView())
+	for _, b := range a.statusButtons() {
+		if i := strings.Index(line, b.label); i >= 0 {
+			start := ansi.StringWidth(line[:i])
+			if x >= start && x < start+lipgloss.Width(b.label) {
+				return b, true
+			}
 		}
 	}
-	return nil
+	return button{}, false
 }
 
 // statusBarView is the bottom line: the keys that answer what is on screen, or
@@ -72,7 +89,7 @@ func (a App) statusBarView() string {
 	// A connection attempt keeps its pill and elapsed time beside its key.
 	keys := a.contextKeys()
 	abandonOnly := a.connecting && len(keys) == 1 && keys[0].Help() == keyCancelConnecting.Help()
-	if keys != nil && !abandonOnly {
+	if len(keys) > 0 && !abandonOnly {
 		return composeBar(colorBarBg, a.width, renderHints(keys, a.width), "")
 	}
 
@@ -85,7 +102,6 @@ func (a App) statusBarView() string {
 		if a.connProtocol == client.FTP {
 			detail += muted.Foreground(colorError).Render("   plain FTP: not encrypted")
 		}
-		hint = renderHints([]key.Binding{keyCancelConnecting}, a.width)
 	case a.connected:
 		leftPill = pill(colorSuccess, a.connProtocol.String())
 		detail = bar.Foreground(colorPrimary).Render(fmt.Sprintf("  %s@%s", a.connUser, a.connAddr))
@@ -94,8 +110,9 @@ func (a App) statusBarView() string {
 		leftPill = pill(colorMuted, "OFFLINE")
 		hint = muted.Render("F10 menu ")
 	}
-	if p := a.focusedPanel(); p != nil && p.list.FilterState() == list.FilterApplied {
-		detail += muted.Render("   esc clear filter")
+	buttons := a.statusButtons()
+	if len(buttons) > 0 {
+		hint = statusButtonsView(buttons)
 	}
 
 	var marked string
@@ -111,9 +128,9 @@ func (a App) statusBarView() string {
 	}
 
 	// Too narrow: the hint goes first, then the marked count, then the detail
-	// is cut. A connection attempt's hint stays, as it is the only way out.
+	// is cut. Buttons stay, as they are the mouse's only way out.
 	room := a.width - lipgloss.Width(leftPill)
-	if !a.connecting && lipgloss.Width(detail)+lipgloss.Width(marked)+lipgloss.Width(hint) > room {
+	if len(buttons) == 0 && lipgloss.Width(detail)+lipgloss.Width(marked)+lipgloss.Width(hint) > room {
 		hint = ""
 	}
 	if lipgloss.Width(detail)+lipgloss.Width(marked)+lipgloss.Width(hint) > room {
