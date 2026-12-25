@@ -35,21 +35,21 @@ type button struct {
 	line int
 }
 
+// keyButton is a dialog button: a filled chip like the menu bar's titles,
+// labelled with the key that also triggers it.
 func keyButton(word string, b key.Binding) button {
 	bound := b.Keys()[0]
 	// ^o rather than ctrl+o, as the dialogs are narrow.
 	shown := strings.Replace(bound, "ctrl+", "^", 1)
-	return button{label: "[ " + word + " (" + shown + ") ]", press: keyPress(bound)}
+	return button{label: " " + word + " (" + shown + ") ", chip: true, press: keyPress(bound)}
 }
 
-// chips swaps the brackets for a fill. The width stays the same.
-func chips(buttons []button) []button {
-	for i, b := range buttons {
-		if inner, ok := strings.CutPrefix(b.label, "[ "); ok {
-			buttons[i].label, buttons[i].chip = " "+strings.TrimSuffix(inner, " ]")+" ", true
-		}
-	}
-	return buttons
+// statusKeyButton is a status-bar control: bracketed text in the bar's own
+// accent, not a filled chip like a dialog button.
+func statusKeyButton(word string, b key.Binding) button {
+	bound := b.Keys()[0]
+	shown := strings.Replace(bound, "ctrl+", "^", 1)
+	return button{label: "[ " + word + " (" + shown + ") ]", press: keyPress(bound)}
 }
 
 // helpButton takes its word from the binding's help text.
@@ -304,15 +304,15 @@ func (a App) connButtons() []button {
 		for i := start; i < end; i++ {
 			buttons = append(buttons, button{line: 1 + i - start, row: rowSelects(1 + i - start)})
 		}
-		return chips(buttons)
+		return buttons
 	case modeSave:
-		buttons := chips([]button{keyButton("Save", keySubmit), keyButton("Back", keyEsc)})
+		buttons := []button{keyButton("Save", keySubmit), keyButton("Back", keyEsc)}
 		if c.inputs[fieldPass].Value() != "" {
 			buttons = append(buttons, button{label: "remember password", press: keyPress(keyToggleStore.Keys()[0])})
 		}
 		return buttons
 	case modeReplace:
-		return chips([]button{keyButton("Replace", keyReplaceYes), keyButton("Back", keyReplaceNo)})
+		return []button{keyButton("Replace", keyReplaceYes), keyButton("Back", keyReplaceNo)}
 	}
 	protocol := func(a App) App {
 		a.connBar = a.connBar.blur()
@@ -325,13 +325,13 @@ func (a App) connButtons() []button {
 }
 
 func formButtons() []button {
-	return chips([]button{
+	return []button{
 		keyButton("Connect", keySubmit),
 		keyButton("Close", keyEsc),
 		keyButton("Save", keySaveFavorite),
 		keyButton("Favorites", keyFavorites),
 		keyButton("Recent", keyHistory),
-	})
+	}
 }
 
 // rowSelects moves the favorites cursor to a row; a second click on it in time
@@ -381,7 +381,7 @@ func (a App) statusButtons() []button {
 	case a.quit != nil || a.pending != nil || a.hostKey != nil || len(a.conflicts) > 0:
 		return nil
 	case a.connecting:
-		return []button{keyButton("Cancel", keyEsc)}
+		return []button{statusKeyButton("Cancel", keyEsc)}
 	case a.dialogOpen() || a.focus == focusConnectionBar:
 		return nil
 	}
@@ -390,9 +390,9 @@ func (a App) statusButtons() []button {
 	case p == nil:
 		return nil
 	case p.Filtering():
-		return []button{keyButton("Apply", keyFilterApply), keyButton("Clear", keyFilterClear)}
+		return []button{statusKeyButton("Apply", keyFilterApply), statusKeyButton("Clear", keyFilterClear)}
 	case p.HasFilter():
-		return []button{keyButton("Clear", keyFilterClear)}
+		return []button{statusKeyButton("Clear", keyFilterClear)}
 	}
 	return nil
 }

@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"os"
 	"path"
@@ -59,6 +60,8 @@ type App struct {
 
 	lastClick rowClick
 	menu      menuState
+	split     split
+	drag      dragState
 
 	cfg     config.Config
 	cfgPath string
@@ -280,11 +283,37 @@ func (a App) focusedPanel() *Panel {
 	return nil
 }
 
-func (a App) panelWidth() int {
+// panelWidths is the wide layout's column split: Local's width, which the
+// divider follows, and Remote's, which takes whatever is left so the two
+// together always fill the terminal. In the narrow layout there is one column.
+func (a App) panelWidths() (localW, remoteW int) {
 	if a.narrow() {
-		return a.width
+		return a.width, a.width
 	}
-	return a.width / 2
+	left := a.width / 2
+	if a.split.col > 0 {
+		left = clampInt(int(math.Round(a.split.col*float64(a.width))), minFilePaneWidth, a.width-minFilePaneWidth)
+	}
+	return left, a.width - left
+}
+
+// panelWidth is the width of Local's column: its right edge is the divider.
+func (a App) panelWidth() int {
+	localW, _ := a.panelWidths()
+	return localW
+}
+
+// bottomWidths is the wide layout's column split for Processes and Log. The
+// divider between them moves on its own, independent of the one above.
+func (a App) bottomWidths() (processesW, logW int) {
+	if a.narrow() {
+		return a.width, a.width
+	}
+	left := a.width / 2
+	if a.split.bottomCol > 0 {
+		left = clampInt(int(math.Round(a.split.bottomCol*float64(a.width))), minFilePaneWidth, a.width-minFilePaneWidth)
+	}
+	return left, a.width - left
 }
 
 const (
@@ -297,20 +326,45 @@ const (
 	// the bottom panels too, so a tall terminal doesn't leave them pinned at
 	// their floor forever. ([#70](https://github.com/MawCeron/lazyftp/issues/70))
 	panelComfortHeight = 20
+
+	// minFilePaneWidth is the narrowest a file pane gets when its divider is
+	// dragged; below it the path line and the name column no longer read.
+	minFilePaneWidth = 20
+	// minStackedPaneHeight is the floor for Processes and Log when they are
+	// stacked in the narrow layout and their divider is dragged.
+	minStackedPaneHeight = 4
 )
+
+// clampInt keeps v between lo and hi; when hi < lo it gives lo.
+func clampInt(v, lo, hi int) int {
+	if hi < lo {
+		hi = lo
+	}
+	if v < lo {
+		return lo
+	}
+	if v > hi {
+		return hi
+	}
+	return v
+}
 
 func (a App) heights() (statusH, panelH, bottomH int) {
 	statusH = 1 // connection status line
 	hintsH := 1
 	avail := a.height - statusH - hintsH
 
-	panelH = avail - bottomMinHeight
-	if panelH < panelMinHeight {
-		panelH = panelMinHeight
-	}
-	if panelH > panelComfortHeight {
-		extra := panelH - panelComfortHeight
-		panelH = panelComfortHeight + extra/2
+	if a.split.row > 0 && avail >= panelMinHeight+bottomMinHeight {
+		panelH = clampInt(int(math.Round(a.split.row*float64(avail))), panelMinHeight, avail-bottomMinHeight)
+	} else {
+		panelH = avail - bottomMinHeight
+		if panelH < panelMinHeight {
+			panelH = panelMinHeight
+		}
+		if panelH > panelComfortHeight {
+			extra := panelH - panelComfortHeight
+			panelH = panelComfortHeight + extra/2
+		}
 	}
 
 	bottomH = avail - panelH
@@ -318,6 +372,17 @@ func (a App) heights() (statusH, panelH, bottomH int) {
 		bottomH = bottomMinHeight
 	}
 	return
+}
+
+// stackedHeights splits the bottom area in the narrow layout: Processes on
+// top, Log below, filling bottomH exactly.
+func (a App) stackedHeights(bottomH int) (procH, logH int) {
+	procH = bottomH / 2
+	if a.split.proc > 0 {
+		procH = int(math.Round(a.split.proc * float64(bottomH)))
+	}
+	procH = clampInt(procH, minStackedPaneHeight, bottomH-minStackedPaneHeight)
+	return procH, bottomH - procH
 }
 
 // bottomPanelHeight is how tall Processes and Log each render: split when
@@ -328,11 +393,27 @@ func (a App) bottomPanelHeight(bottomH int) int {
 	if !a.narrow() {
 		return bottomH
 	}
-	h := bottomH / 2
-	if h < 4 {
-		h = 4
-	}
+	h, _ := a.stackedHeights(bottomH)
 	return h
+}
+
+// resizePanels hands the current layout to every pane: after a terminal
+// resize, and after a divider is dragged.
+func (a App) resizePanels() App {
+	_, panelH, bottomH := a.heights()
+	localW, remoteW := a.panelWidths()
+	a.local = a.local.SetSize(localW, panelH)
+	a.remote = a.remote.SetSize(remoteW, panelH)
+	if a.narrow() {
+		procH, logH := a.stackedHeights(bottomH)
+		a.processes = a.processes.SetSize(localW, procH)
+		a.log = a.log.SetSize(remoteW, logH)
+		return a
+	}
+	procW, logW := a.bottomWidths()
+	a.processes = a.processes.SetSize(procW, bottomH)
+	a.log = a.log.SetSize(logW, bottomH)
+	return a
 }
 
 // Update closes an open menu as soon as something else needs the input, such as
@@ -359,13 +440,7 @@ func (a App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		a.width = msg.Width
 		a.height = msg.Height
-		_, panelH, bottomH := a.heights()
-		panelW := a.panelWidth()
-		a.local = a.local.SetSize(panelW, panelH)
-		a.remote = a.remote.SetSize(panelW, panelH)
-		a.log = a.log.SetSize(panelW, a.bottomPanelHeight(bottomH))
-		a.processes = a.processes.SetSize(panelW, a.bottomPanelHeight(bottomH))
-		return a, nil
+		return a.resizePanels(), nil
 
 	case tea.BackgroundColorMsg:
 		if a.themeFixed {
@@ -404,6 +479,13 @@ func (a App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tea.MouseClickMsg:
 		return a.handleClick(msg.Mouse())
+
+	case tea.MouseMotionMsg:
+		return a.handleMotion(msg.Mouse())
+
+	case tea.MouseReleaseMsg:
+		a.drag = dragState{}
+		return a, nil
 
 	case tea.MouseWheelMsg:
 		return a.handleWheel(msg)
@@ -706,7 +788,8 @@ func (a App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		var filterCmd tea.Cmd
 		a.remote, filterCmd = a.remote.WithFiles(msg.Files, msg.Path)
 		_, panelH, _ := a.heights()
-		a.remote = a.remote.SetSize(a.panelWidth(), panelH)
+		_, remoteW := a.panelWidths()
+		a.remote = a.remote.SetSize(remoteW, panelH)
 		return a, filterCmd
 
 	case TransferDoneMsg:
@@ -765,7 +848,7 @@ func (a App) render() string {
 	}
 
 	_, panelH, bottomH := a.heights()
-	panelW := a.panelWidth()
+	localW, remoteW := a.panelWidths()
 
 	menuBar := a.menuBarView()
 	status := a.statusBarView()
@@ -799,13 +882,13 @@ func (a App) render() string {
 		// Only the focused file panel renders, full width, switched with
 		// the same Tab that already cycles focus between Local and Remote.
 		if a.focus == focusRemote {
-			panels = a.remote.View(panelW, panelH, true, remoteDiff)
+			panels = a.remote.View(remoteW, panelH, true, remoteDiff)
 		} else {
-			panels = a.local.View(panelW, panelH, a.focus == focusLocal, localDiff)
+			panels = a.local.View(localW, panelH, a.focus == focusLocal, localDiff)
 		}
 	} else {
-		localView := a.local.View(panelW, panelH, a.focus == focusLocal, localDiff)
-		remoteView := a.remote.View(panelW, panelH, a.focus == focusRemote, remoteDiff)
+		localView := a.local.View(localW, panelH, a.focus == focusLocal, localDiff)
+		remoteView := a.remote.View(remoteW, panelH, a.focus == focusRemote, remoteDiff)
 		panels = lipgloss.JoinHorizontal(lipgloss.Top, localView, remoteView)
 	}
 
@@ -816,13 +899,14 @@ func (a App) render() string {
 	if a.narrow() {
 		// Side by side, Processes and Log would each get under 30 columns:
 		// stack them instead, splitting the shared height budget.
-		stackedH := a.bottomPanelHeight(bottomH)
-		processesView := a.processes.View(panelW, stackedH, processesActive)
-		logView := a.log.View(panelW, stackedH, logActive)
+		procH, logH := a.stackedHeights(bottomH)
+		processesView := a.processes.View(localW, procH, processesActive)
+		logView := a.log.View(remoteW, logH, logActive)
 		bottom = lipgloss.JoinVertical(lipgloss.Left, processesView, logView)
 	} else {
-		processesView := a.processes.View(panelW, bottomH, processesActive)
-		logView := a.log.View(panelW, bottomH, logActive)
+		procW, logW := a.bottomWidths()
+		processesView := a.processes.View(procW, bottomH, processesActive)
+		logView := a.log.View(logW, bottomH, logActive)
 		bottom = lipgloss.JoinHorizontal(lipgloss.Top, processesView, logView)
 	}
 
@@ -1045,7 +1129,8 @@ func (a App) closeConnection() App {
 
 	hidden := a.remote.showHidden
 	_, panelH, _ := a.heights()
-	a.remote = NewPanel("Remote", false).SetSize(a.panelWidth(), panelH)
+	_, remoteW := a.panelWidths()
+	a.remote = NewPanel("Remote", false).SetSize(remoteW, panelH)
 	a.remote.showHidden = hidden
 	if a.focus == focusRemote {
 		a.focus = focusLocal

@@ -183,8 +183,6 @@ func (k footerKeyMap) ShortHelp() []key.Binding {
 		return []key.Binding{keySaveConfirm, keySavePass, keyBack}
 	case k.focus == focusConnectionBar && k.barMode == modeReplace:
 		return []key.Binding{keyReplaceOK, keyBack}
-	case k.focus == focusConnectionBar:
-		return []key.Binding{keySubmit, keyFavorites, keyHistory, keySaveFavorite, keyCancelConnection}
 	}
 	return nil
 }

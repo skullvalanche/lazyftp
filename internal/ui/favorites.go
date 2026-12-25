@@ -279,7 +279,7 @@ func (c ConnectionBar) saveView(maxWidth int) string {
 	}
 
 	body := labelStyle.Render("Name:") + " " + c.name.View() + "\n\n" + pass + "\n\n" +
-		buttonRow(chips([]button{keyButton("Save", keySubmit), keyButton("Back", keyEsc)}), borderInteriorWidth(width))
+		buttonRow([]button{keyButton("Save", keySubmit), keyButton("Back", keyEsc)}, borderInteriorWidth(width))
 	return dialogBox("Save Favorite", body, width)
 }
 

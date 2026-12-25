@@ -30,14 +30,14 @@ func (a App) dialogOpen() bool {
 // on. It mirrors the layout in render.
 func (a App) paneAt(x, y int) (pane focus, top int, ok bool) {
 	statusH, panelH, bottomH := a.heights()
-	left := x < a.panelWidth()
 	bottom := statusH + panelH
 	switch {
 	case y < statusH:
 		return 0, 0, false
 	case y < bottom:
 		// The narrow layout draws only one file panel.
-		if a.narrow() && a.focus == focusRemote || !a.narrow() && !left {
+		right := a.narrow() && a.focus == focusRemote || !a.narrow() && x >= a.panelWidth()
+		if right {
 			return focusRemote, statusH, true
 		}
 		return focusLocal, statusH, true
@@ -46,7 +46,8 @@ func (a App) paneAt(x, y int) (pane focus, top int, ok bool) {
 			return focusProcesses, bottom, true
 		}
 		return focusLog, bottom, true
-	case left:
+	}
+	if w, _ := a.bottomWidths(); x < w {
 		return focusProcesses, bottom, true
 	}
 	return focusLog, bottom, true
@@ -89,6 +90,12 @@ func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
 			a.connBar = a.connBar.focusFieldAt(m.X, m.Y, a.width, a.height)
 		}
 		return a, nil
+	}
+	// A press on a divider starts a drag; the divider follows the pointer
+	// while the button is held, and a plain click changes nothing.
+	if k := a.dividerAt(m.X, m.Y); k != dragNone {
+		a.lastClick = rowClick{}
+		return a.startDrag(k, m.X, m.Y), nil
 	}
 	pane, top, ok := a.paneAt(m.X, m.Y)
 	if !ok {

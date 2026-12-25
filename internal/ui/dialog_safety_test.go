@@ -41,11 +41,11 @@ func TestButtonsSurviveRemappedDisplayKeys(t *testing.T) {
 
 	a := mouseApp(120, 3)
 	a.helpOpen = true
-	if a, _ = click(t, a, "[ Close (esc) ]"); a.helpOpen {
+	if a, _ = click(t, a, " Close (esc) "); a.helpOpen {
 		t.Error("help still open")
 	}
 	a.fileInfoOpen = true
-	if a, _ = click(t, a, "[ Close (esc) ]"); a.fileInfoOpen {
+	if a, _ = click(t, a, " Close (esc) "); a.fileInfoOpen {
 		t.Error("file info still open")
 	}
 	if a, _ = click(t, connApp(), " Close (esc) "); a.focus == focusConnectionBar {
@@ -84,7 +84,7 @@ func TestButtonsSurviveRemappedDisplayKeys(t *testing.T) {
 // A file name from a server must not pass for a button.
 func TestNameSpellingAButtonIsNotClickable(t *testing.T) {
 	a := mouseApp(120, 3)
-	a.local, _ = a.local.WithFiles([]model.FileInfo{{Name: "[ Delete (enter) ]"}}, "/home/me")
+	a.local, _ = a.local.WithFiles([]model.FileInfo{{Name: " Delete (enter) "}}, "/home/me")
 	a = typed(a, dKey)
 	if !a.local.deleting {
 		t.Fatal("no prompt")
@@ -92,7 +92,7 @@ func TestNameSpellingAButtonIsNotClickable(t *testing.T) {
 	view, _, _ := a.activeDialog()
 	x, y := a.overlayOrigin(view)
 	for _, line := range strings.Split(ansi.Strip(view), "\n") {
-		if i := strings.Index(line, "[ Delete (enter) ]"); i >= 0 {
+		if i := strings.Index(line, " Delete (enter) "); i >= 0 {
 			x += ansi.StringWidth(line[:i])
 			break
 		}

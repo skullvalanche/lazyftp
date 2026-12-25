@@ -130,7 +130,7 @@ func TestCancelTransfersClicks(t *testing.T) {
 	if a.cancelling.selected == 0 {
 		t.Error("row not selected")
 	}
-	b, _ := click(t, a, "[ Cancel selected (enter) ]")
+	b, _ := click(t, a, " Cancel selected (enter) ")
 	if b.cancelling.confirm.ID == 0 {
 		t.Fatal("no question")
 	}

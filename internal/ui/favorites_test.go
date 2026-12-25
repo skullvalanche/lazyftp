@@ -392,9 +392,13 @@ func TestDialogsDoNotRepeatTheFooterKeys(t *testing.T) {
 	a := NewApp(nil, false, nil, "dev", false)
 	a.width, a.focus = 120, focusConnectionBar
 	got := a.statusBarView()
-	for _, want := range []string{"connect", "favorites", "recent", "save", "close"} {
-		if !strings.Contains(got, want) {
-			t.Errorf("form footer %q is missing %q", got, want)
+	if !strings.Contains(got, "OFFLINE") {
+		t.Errorf("form footer %q is missing OFFLINE", got)
+	}
+	// The form's buttons carry the keys; the status bar does not repeat them.
+	for _, dontWant := range []string{"connect", "favorites", "recent", "save", "close", "F10 menu"} {
+		if strings.Contains(got, dontWant) {
+			t.Errorf("form footer %q repeats %q", got, dontWant)
 		}
 	}
 }

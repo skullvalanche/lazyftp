@@ -30,6 +30,7 @@ Press `F10` or click a title on the top line. Arrows move, `Enter` runs the item
 - Double-click to open a folder, or to see a file's details, as `Enter` does.
 - Double-click `..` above the list to go to the parent folder.
 - The wheel works on the panel under the pointer without moving the focus. It moves the cursor in the file panels and scrolls Log and Processes.
+- Drag a divider to resize the panes: the line between Local and Remote, the line between Processes and Log, the line above Processes and Log, and in a window under 80 columns the line between the stacked Processes and Log. Each divider moves on its own. Panes keep a minimum size, and the layout resets when lazyftp restarts.
 
 ## Find a file
 

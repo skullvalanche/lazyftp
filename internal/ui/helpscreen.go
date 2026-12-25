@@ -4,27 +4,42 @@ import (
 	"fmt"
 	"strings"
 
-	"charm.land/bubbles/v2/help"
-	"charm.land/bubbles/v2/key"
 	"charm.land/lipgloss/v2"
 )
 
 // helpScreenLayout renders the full key reference, grouped by context, from
 // the exact same bindings keys.go declares for the footer -- so the two
-// cannot list a key differently. The text is wrapped to the box's interior
-// width and returned as lines, since the box shows a window onto them.
+// cannot list a key differently. Every description starts at the same column
+// across all sections, not just within one. The text is wrapped to the box's
+// interior width and returned as lines, since the box shows a window onto them.
 func helpScreenLayout(maxWidth, maxHeight int) (width, height int, lines []string) {
-	hm := help.New()
-	hm.Styles.FullKey = lipgloss.NewStyle().Bold(true).Foreground(colorEmphasis)
-	hm.Styles.FullDesc = lipgloss.NewStyle().Foreground(colorMuted)
-	hm.Styles.FullSeparator = lipgloss.NewStyle()
-
+	keyStyle := lipgloss.NewStyle().Bold(true).Foreground(colorEmphasis)
+	descStyle := lipgloss.NewStyle().Foreground(colorMuted)
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(colorAccent)
 
+	groups := helpGroups()
+	keyW := 0
+	for _, group := range groups {
+		for _, b := range group {
+			if b.Enabled() {
+				keyW = max(keyW, lipgloss.Width(b.Help().Key))
+			}
+		}
+	}
+
 	var sections []string
-	for i, group := range helpGroups() {
+	for i, group := range groups {
+		var rows []string
+		for _, b := range group {
+			if !b.Enabled() {
+				continue
+			}
+			h := b.Help()
+			rows = append(rows, keyStyle.Render(h.Key+strings.Repeat(" ", keyW-lipgloss.Width(h.Key)))+
+				" "+descStyle.Render(h.Desc))
+		}
 		title := titleStyle.Render(helpGroupTitles[i])
-		sections = append(sections, title+"\n"+hm.FullHelpView([][]key.Binding{group}))
+		sections = append(sections, title+"\n"+strings.Join(rows, "\n"))
 	}
 	body := strings.Join(sections, "\n\n")
 

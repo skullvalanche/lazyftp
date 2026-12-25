@@ -3,6 +3,9 @@ package ui
 import (
 	"strings"
 	"testing"
+
+	"charm.land/bubbles/v2/key"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func TestApplyKeyOverrides_ValidOverrides(t *testing.T) {
@@ -69,5 +72,29 @@ func TestApplyKeyOverrides_EmptyStringIgnored(t *testing.T) {
 	// "quit" should not be affected
 	if got := strings.Join(keyQuit.Keys(), ","); got != strings.Join(origQuit.Keys(), ",") {
 		t.Errorf("quit keys changed after empty override, want %q, got %q", strings.Join(origQuit.Keys(), ","), got)
+	}
+}
+
+func TestKeyOverridesShowInHelp(t *testing.T) {
+	origQuit, origDelete := keyQuit, keyDelete
+	defer func() {
+		keyQuit, keyDelete = origQuit, origDelete
+	}()
+	ApplyKeyOverrides(map[string]string{"quit": "x", "delete": "ctrl+d"})
+
+	if got := keyQuit.Help().Key; got != "x" {
+		t.Errorf("help key = %q, want x", got)
+	}
+	if got := keyDelete.Help().Key; got != "ctrl+d" {
+		t.Errorf("help key = %q, want ctrl+d", got)
+	}
+	_, _, lines := helpScreenLayout(120, 60)
+	help := ansi.Strip(strings.Join(lines, "\n"))
+	if !strings.Contains(strings.Join(strings.Fields(help), " "), "x quit") {
+		t.Errorf("help screen does not list the overridden quit key:\n%s", help)
+	}
+	// The hint bar renders the same Help text.
+	if hints := ansi.Strip(renderHints([]key.Binding{keyQuit}, 80)); !strings.Contains(hints, "x quit") {
+		t.Errorf("hint bar = %q, want x quit", hints)
 	}
 }

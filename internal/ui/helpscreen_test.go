@@ -1,11 +1,13 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func helpApp(w, h int) App {
@@ -136,5 +138,41 @@ func TestHelpThatFitsDoesNotScroll(t *testing.T) {
 	}
 	if strings.Contains(helpScreenView(a.width, canvasHeight(a), 0), "%") {
 		t.Error("a help screen that fits shows a scroll percentage")
+	}
+}
+
+// Every description starts at the same column, not just the ones within a
+// single section: a short key in one section lines up with the long keys in
+// another.
+func TestHelpDescriptionsShareOneColumn(t *testing.T) {
+	keyW := 0
+	for _, group := range helpGroups() {
+		for _, b := range group {
+			keyW = max(keyW, lipgloss.Width(b.Help().Key))
+		}
+	}
+	_, _, lines := helpScreenLayout(120, 200)
+	rows := 0
+	for _, line := range lines {
+		plain := strings.TrimRight(ansi.Strip(line), " ")
+		if strings.TrimSpace(plain) == "" || slices.Contains(helpGroupTitles, plain) {
+			continue
+		}
+		// The key is the first field; the description starts after the
+		// padding that follows it.
+		first := strings.IndexByte(plain, ' ')
+		if first < 0 {
+			t.Errorf("no description on help row %q", plain)
+			continue
+		}
+		rest := strings.TrimLeft(plain[first:], " ")
+		start := ansi.StringWidth(plain[:len(plain)-len(rest)])
+		if start != keyW+1 {
+			t.Errorf("description on %q starts at column %d, want %d", plain, start, keyW+1)
+		}
+		rows++
+	}
+	if rows < len(helpGroups()) {
+		t.Errorf("found only %d help rows", rows)
 	}
 }

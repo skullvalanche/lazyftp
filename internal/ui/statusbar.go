@@ -108,9 +108,10 @@ func (a App) statusBarView() string {
 	case a.connected:
 		leftPill = pill(colorSuccess, a.connProtocol.String())
 		detail = bar.Foreground(colorPrimary).Render(fmt.Sprintf("  %s@%s", a.connUser, a.connAddr))
-		hint = muted.Render("F10 menu ")
 	default:
 		leftPill = pill(colorMuted, "OFFLINE")
+	}
+	if a.menuAvailable() {
 		hint = muted.Render("F10 menu ")
 	}
 	buttons := a.statusButtons()

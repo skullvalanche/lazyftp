@@ -78,7 +78,7 @@ func TestQWithNothingRunningStillQuits(t *testing.T) {
 
 func TestTheQuitDialogCountsAndPluralises(t *testing.T) {
 	one := ansi.Strip(quitDialog{n: 1}.View(80))
-	for _, want := range []string{"1 transfer is running or queued.", "Quitting cancels it and deletes its partial file.", "[ Quit (enter) ] [ Stay (esc) ]"} {
+	for _, want := range []string{"1 transfer is running or queued.", "Quitting cancels it and deletes its partial file.", " Quit (enter) ", " Stay (esc) "} {
 		if !strings.Contains(one, want) {
 			t.Errorf("the dialog for one transfer lacks %q:\n%s", want, one)
 		}
@@ -276,7 +276,7 @@ func TestTheQuitDialogFollowsTheCountOfTransfers(t *testing.T) {
 	close(c.release)
 	waitUntilIdle(t, m)
 	a, _ = pressAll(a, nothingMsg{})
-	if view := ansi.Strip(a.quit.View(80)); !strings.Contains(view, "No transfers are running.") || !strings.Contains(view, "[ Quit (enter) ] [ Stay (esc) ]") {
+	if view := ansi.Strip(a.quit.View(80)); !strings.Contains(view, "No transfers are running.") || !strings.Contains(view, " Quit (enter) ") || !strings.Contains(view, " Stay (esc) ") {
 		t.Fatalf("with nothing left the dialog reads:\n%s", view)
 	}
 }

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 
 	"charm.land/bubbles/v2/key"
@@ -20,8 +21,50 @@ func TestKeyPressMatchesItsBinding(t *testing.T) {
 	}
 }
 
+// Every dialog button is a filled chip with a space either side of its label,
+// the same styling as the connection dialog and the menu bar's titles.
+func TestAllDialogButtonsAreChips(t *testing.T) {
+	lists := map[string][]button{
+		"quit":      (quitDialog{n: 1}).buttons(),
+		"quit now":  (quitDialog{n: 1, stopping: true}).buttons(),
+		"host key":  hostKeyButtons(),
+		"pending":   pendingButtons(),
+		"file info": fileInfoButtons(),
+		"help":      helpButtons(),
+		"form":      formButtons(),
+		"delete":    (Panel{deleting: true}).promptButtons(),
+		"rename":    (Panel{renaming: true}).promptButtons(),
+		"mkdir":     (Panel{creatingDir: true}).promptButtons(),
+		"chmod":     (Panel{chmodding: true}).promptButtons(),
+		"jump":      (Panel{jumping: true}).promptButtons(),
+		"cancel":    (App{cancelling: &cancelDialog{}}).cancelButtons(),
+		"conflict":  conflictButtons([]key.Binding{keyConflictOverwrite, keyConflictSkip}),
+	}
+	checked := 0
+	check := func(name string, b button) {
+		if b.row != nil {
+			return
+		}
+		if !b.chip || !strings.HasPrefix(b.label, " ") || !strings.HasSuffix(b.label, " ") {
+			t.Errorf("%s: %q is not a chip button", name, b.label)
+		}
+		checked++
+	}
+	for name, list := range lists {
+		for _, b := range list {
+			check(name, b)
+		}
+	}
+	for name, b := range keyBindingMap {
+		check("keyButton "+name, keyButton("X", *b))
+	}
+	if checked < 20 {
+		t.Errorf("only %d buttons checked", checked)
+	}
+}
+
 func TestClickHostKeyButtons(t *testing.T) {
-	for label, want := range map[string]bool{"[ Trust (y) ]": true, "[ Reject (n) ]": false} {
+	for label, want := range map[string]bool{" Trust (y) ": true, " Reject (n) ": false} {
 		reply := make(chan bool, 1)
 		a := mouseApp(120, 3)
 		a, _ = send(a, hostKeyPromptMsg{reply: reply})
@@ -37,7 +80,7 @@ func TestClickQuitStay(t *testing.T) {
 	a, _, _ := withHeldUpload(t)
 	a.width, a.height = 100, 30
 	a.quit = &quitDialog{n: 1}
-	a, _ = click(t, a, "[ Stay (esc) ]")
+	a, _ = click(t, a, " Stay (esc) ")
 	if a.quit != nil {
 		t.Fatal("still asking")
 	}
@@ -45,14 +88,14 @@ func TestClickQuitStay(t *testing.T) {
 
 func TestClickDeleteButtons(t *testing.T) {
 	a := typed(mouseApp(120, 3), dKey)
-	_, cmd := click(t, a, "[ Delete (enter) ]")
+	_, cmd := click(t, a, " Delete (enter) ")
 	if cmd == nil {
 		t.Fatal("no command")
 	}
 	if _, ok := cmd().(deleteMsg); !ok {
 		t.Fatalf("%#v", cmd())
 	}
-	a, cmd = click(t, typed(mouseApp(120, 3), dKey), "[ Cancel (esc) ]")
+	a, cmd = click(t, typed(mouseApp(120, 3), dKey), " Cancel (esc) ")
 	if cmd != nil || a.local.deleting {
 		t.Fatal("cancel did not just cancel")
 	}
@@ -65,7 +108,7 @@ func TestClickRemappedButton(t *testing.T) {
 	reply := make(chan bool, 1)
 	a := mouseApp(120, 3)
 	a, _ = send(a, hostKeyPromptMsg{reply: reply})
-	click(t, a, "[ Trust (t) ]")
+	click(t, a, " Trust (t) ")
 	if !<-reply {
 		t.Fatal("not trusted")
 	}
@@ -88,16 +131,16 @@ func TestClickClosesDialogs(t *testing.T) {
 		open        func(a *App)
 		closed      func(a App) bool
 	}{
-		{"pending later", "[ Later (esc) ]",
+		{"pending later", " Later (esc) ",
 			func(a *App) { a.pending = &pendingDialog{jobs: []config.PendingJob{{Name: "x"}}} },
 			func(a App) bool { return a.pending == nil }},
-		{"pending discard", "(d) ]",
+		{"pending discard", " Discard (d) ",
 			func(a *App) { a.pending = &pendingDialog{jobs: []config.PendingJob{{Name: "x"}}} },
 			func(a App) bool { return a.pending == nil }},
-		{"file info", "[ Close (esc) ]",
+		{"file info", " Close (esc) ",
 			func(a *App) { a.fileInfoOpen, a.fileInfoFile = true, model.FileInfo{Name: "x"} },
 			func(a App) bool { return !a.fileInfoOpen }},
-		{"help", "[ Close (esc) ]",
+		{"help", " Close (esc) ",
 			func(a *App) { a.helpOpen = true },
 			func(a App) bool { return !a.helpOpen }},
 	} {
@@ -119,7 +162,7 @@ func TestClickConflictAnswers(t *testing.T) {
 	if !a.conflictAll {
 		t.Fatal("box not ticked")
 	}
-	click(t, a, "(o) ]")
+	click(t, a, " Overwrite (o) ")
 	if r, ok := replied(t, reply); !ok || r.Answer != transfer.AnswerOverwrite || !r.All {
 		t.Fatalf("%+v %v", r, ok)
 	}

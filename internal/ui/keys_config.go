@@ -97,6 +97,9 @@ func ApplyKeyOverrides(overrides map[string]string) {
 		fields := strings.Fields(keys)
 		if b, ok := keyBindingMap[name]; ok && len(fields) > 0 {
 			b.SetKeys(fields...)
+			// The help screen and the hint bar show Help().Key, which SetKeys
+			// leaves at the default: point it at the override too.
+			b.SetHelp(strings.Join(fields, "/"), b.Help().Desc)
 		}
 	}
 }
