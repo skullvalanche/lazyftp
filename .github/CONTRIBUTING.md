@@ -60,7 +60,7 @@ diff already shows that.
 
 ## Scope
 
-stfu_ftp moves files between local and remote, from the keyboard. Changes that turn it into a
+stfu_ftp moves files between local and remote, from the keyboard or the mouse. Changes that turn it into a
 different program — a file viewer, an rsync, a session manager — get closed, and several already
 have. Anything a user must configure in order to connect is treated as a bug rather than an
 option.

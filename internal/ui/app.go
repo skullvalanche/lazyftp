@@ -324,7 +324,7 @@ const (
 	// work, Processes and Log are placeholder text ("no transfers", "no
 	// logs") in the common idle case. Past it, extra height is split with
 	// the bottom panels too, so a tall terminal doesn't leave them pinned at
-	// their floor forever. ([#70](https://github.com/MawCeron/lazyftp/issues/70))
+	// their floor forever. (issue #70 upstream)
 	panelComfortHeight = 20
 
 	// minFilePaneWidth is the narrowest a file pane gets when its divider is

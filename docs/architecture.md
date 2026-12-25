@@ -11,7 +11,7 @@ like, where this covers where it goes.
 
 ## The shape of the program
 
-stfu_ftp moves files between the local machine and a server, from the keyboard. It is a single
+stfu_ftp moves files between the local machine and a server, from the keyboard or the mouse. It is a single
 binary with no daemon. What it keeps on disk is small and all optional: `config.toml` (favorites
 and the theme name), `history.toml`, `pending.toml`, the themes directory, and the user's own `~/.ssh/known_hosts`.
 Passwords are never among it; they live in the operating system keyring. Everything else lives in

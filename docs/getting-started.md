@@ -26,7 +26,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o stfu_linux ./cmd/stfu
 
 The standard library of earlier 1.26 releases has vulnerabilities, so `go.mod` requires the patched one. With the default settings the `go` command fetches that toolchain by itself.
 
-Packages and release archives from the original lazyftp project do not apply to this fork; install [lazyftp](https://github.com/MawCeron/lazyftp) separately if you want that instead.
+This fork has its own releases; the original [lazyftp](https://github.com/MawCeron/lazyftp) is a separate project with its own packages and archives.
 
 ## Check the install
 

@@ -43,4 +43,4 @@ The binary is `stfu` (the project and its config folder are `stfu_ftp`). Run `./
 
 ## Credits and license
 
-stfu_ftp began as a fork of [lazyftp](https://github.com/MawCeron/lazyftp) by Mauricio Cerón and continues under the MIT License; [LICENSE](LICENSE) keeps the original copyright notice alongside Skullvalanche's for the fork's changes. The history up to 0.5.1 in [CHANGELOG.md](CHANGELOG.md) is lazyftp's; stfu_ftp's changes are listed above it and the rest of the documentation describes this fork.
+stfu_ftp began as a fork of [lazyftp](https://github.com/MawCeron/lazyftp) by Mauricio Cerón and continues under the MIT License; [LICENSE](LICENSE) keeps the original copyright notice alongside Skullvalanche's for the fork's changes. [CHANGELOG.md](CHANGELOG.md) lists stfu_ftp's changes; the original project's history up to 0.5.1 is in [lazyftp's changelog](https://github.com/MawCeron/lazyftp/blob/main/CHANGELOG.md).
