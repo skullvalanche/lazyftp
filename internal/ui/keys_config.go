@@ -94,8 +94,9 @@ var keyBindingMap = map[string]*key.Binding{
 // space-separated key sequences, e.g. "ctrl+c" or "q Q". Unknown names are ignored.
 func ApplyKeyOverrides(overrides map[string]string) {
 	for name, keys := range overrides {
-		if b, ok := keyBindingMap[name]; ok && keys != "" {
-			b.SetKeys(strings.Fields(keys)...)
+		fields := strings.Fields(keys)
+		if b, ok := keyBindingMap[name]; ok && len(fields) > 0 {
+			b.SetKeys(fields...)
 		}
 	}
 }

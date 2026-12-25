@@ -19,6 +19,12 @@ func (p Panel) promptOpen() bool {
 	return p.jumping || p.creatingDir || p.renaming || p.chmodding || p.deleting
 }
 
+// closePrompts abandons whatever question the panel is waiting on.
+func (p Panel) closePrompts() Panel {
+	p.jumping, p.creatingDir, p.renaming, p.chmodding, p.deleting = false, false, false, false, false
+	return p
+}
+
 // promptPanel is the panel whose question is on screen, if one is.
 func (a *App) promptPanel() *Panel {
 	switch {

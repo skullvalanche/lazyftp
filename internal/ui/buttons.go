@@ -13,6 +13,12 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
+// The filter's keys are the list's own, which [keys] does not reach.
+var (
+	keyFilterApply = key.NewBinding(key.WithKeys("enter"))
+	keyFilterClear = key.NewBinding(key.WithKeys("esc"))
+)
+
 // button is something in a dialog that can be clicked. Clicking it presses the
 // key, so both go through the same code.
 type button struct {
@@ -160,7 +166,6 @@ func (a App) buttonAt(view string, buttons []button, x, y int) (button, bool) {
 	if y < oy || y >= oy+len(lines) {
 		return button{}, false
 	}
-	line := lines[y-oy]
 	for _, b := range buttons {
 		if b.row != nil {
 			if y-oy == b.line && x > ox && x < ox+lipgloss.Width(view)-1 {
@@ -168,11 +173,18 @@ func (a App) buttonAt(view string, buttons []button, x, y int) (button, bool) {
 			}
 			continue
 		}
-		if i := strings.Index(line, b.label); i >= 0 {
-			start := ox + ansi.StringWidth(line[:i])
-			if x >= start && x < start+lipgloss.Width(b.label) {
+		// Buttons sit below the text, so only a label's last line counts: a
+		// file name spelling one is not clickable.
+		for row := len(lines) - 1; row >= 0; row-- {
+			i := strings.LastIndex(lines[row], b.label)
+			if i < 0 {
+				continue
+			}
+			start := ox + ansi.StringWidth(lines[row][:i])
+			if row == y-oy && x >= start && x < start+lipgloss.Width(b.label) {
 				return b, true
 			}
+			break
 		}
 	}
 	return button{}, false
@@ -201,9 +213,9 @@ func conflictButtons(keys []key.Binding) []button {
 	return buttons
 }
 
-func fileInfoButtons() []button { return []button{keyButton("Close", keyCancelFileInfo)} }
+func fileInfoButtons() []button { return []button{keyButton("Close", keyEsc)} }
 
-func helpButtons() []button { return []button{keyButton("Close", keyCancelHelp)} }
+func helpButtons() []button { return []button{keyButton("Close", keyEsc)} }
 
 func (p Panel) promptButtons() []button {
 	var confirm, cancel key.Binding
@@ -240,24 +252,24 @@ func (a App) connButtons() []button {
 	c := a.connBar
 	switch c.mode {
 	case modeList, modeHistory:
-		buttons := []button{keyButton("Edit", keyListChange)}
+		buttons := []button{keyButton("Edit", keyListEdit)}
 		if c.mode == modeList && c.cursor < len(c.favorites) {
-			buttons = append(buttons, keyButton("Delete", keyListRemove))
+			buttons = append(buttons, keyButton("Delete", keyListDelete))
 		}
-		buttons = append(buttons, keyButton("Back", keyBack))
+		buttons = append(buttons, keyButton("Back", keyEsc))
 		start, end := c.listWindow()
 		for i := start; i < end; i++ {
 			buttons = append(buttons, button{line: 1 + i - start, row: rowSelects(1 + i - start)})
 		}
 		return buttons
 	case modeSave:
-		buttons := []button{keyButton("Save", keySaveConfirm), keyButton("Back", keyBack)}
+		buttons := []button{keyButton("Save", keySubmit), keyButton("Back", keyEsc)}
 		if c.inputs[fieldPass].Value() != "" {
 			buttons = append(buttons, button{label: "remember password", press: keyPress(keyToggleStore.Keys()[0])})
 		}
 		return buttons
 	case modeReplace:
-		return []button{keyButton("Replace", keyReplaceOK), keyButton("Back", keyBack)}
+		return []button{keyButton("Replace", keyReplaceYes), keyButton("Back", keyReplaceNo)}
 	}
 	protocol := func(a App) App {
 		a.connBar = a.connBar.blur()
@@ -272,7 +284,7 @@ func (a App) connButtons() []button {
 func formButtons() []button {
 	return []button{
 		keyButton("Connect", keySubmit), keyButton("Favorites", keyFavorites), keyButton("Recent", keyHistory),
-		keyButton("Save", keySaveFavorite), keyButton("Close", keyCancelConnection),
+		keyButton("Save", keySaveFavorite), keyButton("Close", keyEsc),
 	}
 }
 
@@ -300,9 +312,9 @@ func rowSelects(line int) func(App) (App, tea.Cmd) {
 func (a App) cancelButtons() []button {
 	d := a.cancelling
 	if d.confirm.ID != 0 {
-		return []button{keyButton("Yes, cancel", keyCancelConfirm), keyButton("Back", keyBack)}
+		return []button{keyButton("Yes, cancel", keyCancelConfirm), keyButton("Back", keyEsc)}
 	}
-	buttons := []button{keyButton("Cancel selected", keyCancelPick), keyButton("Close", keyCancelClose)}
+	buttons := []button{keyButton("Cancel selected", keyCancelPick), keyButton("Close", keyEsc)}
 	start, end := d.listWindow()
 	for i := start; i < end; i++ {
 		line := 1 + i - start
@@ -323,7 +335,7 @@ func (a App) statusButtons() []button {
 	case a.quit != nil || a.pending != nil || a.hostKey != nil || len(a.conflicts) > 0:
 		return nil
 	case a.connecting:
-		return []button{keyButton("Cancel", keyCancelConnecting)}
+		return []button{keyButton("Cancel", keyEsc)}
 	case a.dialogOpen() || a.focus == focusConnectionBar:
 		return nil
 	}
@@ -332,9 +344,9 @@ func (a App) statusButtons() []button {
 	case p == nil:
 		return nil
 	case p.Filtering():
-		return []button{keyButton("Apply", keySubmit), keyButton("Clear", keyEsc)}
+		return []button{keyButton("Apply", keyFilterApply), keyButton("Clear", keyFilterClear)}
 	case p.HasFilter():
-		return []button{keyButton("Clear", keyEsc)}
+		return []button{keyButton("Clear", keyFilterClear)}
 	}
 	return nil
 }

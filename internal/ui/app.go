@@ -1070,6 +1070,9 @@ func (a App) handleSession(msg sessionMsg) (App, tea.Cmd) {
 	a = a.closeConnection()
 	a.log = a.log.Add("Connection to "+addr+" lost and could not be reopened: "+msg.err.Error()+". Press Enter to reconnect", LogError)
 	a.focus = focusConnectionBar
+	// The dialog is drawn over a panel's question, which would go on taking the
+	// keys unseen. The remote one went with the connection.
+	a.local = a.local.closePrompts()
 	return a, nil
 }
 
