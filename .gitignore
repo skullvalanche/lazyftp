@@ -47,3 +47,6 @@ docs/superpowers/
 
 # Local audit reports
 docs/auditoria/
+config.toml
+assets/demo-home/config.toml
+assets/demo/config.toml
