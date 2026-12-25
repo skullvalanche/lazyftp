@@ -13,8 +13,6 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-var menuTitles = []string{"File", "Selection", "Transfer", "View", "Help"}
-
 func (a App) menuBarView() string {
 	bar := lipgloss.NewStyle().Background(colorBarBg)
 	titles := bar.Foreground(colorPrimary).Render(" " + strings.Join(menuTitles, "  "))

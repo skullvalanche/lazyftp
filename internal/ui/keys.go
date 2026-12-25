@@ -119,6 +119,8 @@ var (
 	keyPendingLater   = key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "later"))
 	keyQuitNow        = key.NewBinding(key.WithKeys("ctrl+c"), key.WithHelp("ctrl+c", "quit now"))
 
+	keyMenu = key.NewBinding(key.WithKeys("f10"), key.WithHelp("f10", "menu"))
+
 	// The question about entries that already exist at the destination.
 	keyConflictOverwrite = key.NewBinding(key.WithKeys("o"), key.WithHelp("o", "overwrite"))
 	keyConflictSkip      = key.NewBinding(key.WithKeys("s"), key.WithHelp("s", "skip"))

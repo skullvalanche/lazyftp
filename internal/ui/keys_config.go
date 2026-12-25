@@ -12,6 +12,7 @@ import (
 // so that ApplyKeyOverrides can mutate the original bindings.
 var keyBindingMap = map[string]*key.Binding{
 	"quit":               &keyQuit,
+	"menu":               &keyMenu,
 	"help":               &keyHelp,
 	"connect":            &keyConnect,
 	"disconnect":         &keyDisconnect,
