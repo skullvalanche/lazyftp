@@ -431,6 +431,62 @@ func (p Panel) SetSize(width, height int) Panel {
 	return p
 }
 
+// hasParent is false at a filesystem root, where there is no ".." to show.
+func (p Panel) hasParent() bool { return p.parentPath() != p.path }
+
+// prompting is true while the panel's path line is waiting for an answer, or a
+// filter is being typed. The mouse leaves the panel alone then: a pending
+// delete must not end up pointing into another directory.
+func (p Panel) prompting() bool {
+	return p.jumping || p.creatingDir || p.renaming || p.chmodding || p.deleting || p.Filtering()
+}
+
+// rowAt maps a line, counted from the panel's top border, to what is drawn
+// there: the ".." line, or the index of a listed file.
+func (p Panel) rowAt(y int) (index int, parent, ok bool) {
+	top := 2 // border and path line
+	// The list keeps its first line for the filter input; ".." borrows it.
+	if y == top && p.hasParent() {
+		return 0, true, true
+	}
+	top++
+	start := p.list.Paginator.Page * p.list.Paginator.PerPage
+	end := min(start+p.list.Paginator.PerPage, len(p.list.VisibleItems()))
+	index = start + y - top
+	return index, false, y >= top && index < end
+}
+
+// moveCursor moves by delta rows, stopping at either end.
+func (p Panel) moveCursor(delta int) Panel {
+	p.list.Select(max(0, min(p.list.Index()+delta, len(p.list.VisibleItems())-1)))
+	return p
+}
+
+func (p Panel) goUp() tea.Cmd {
+	panel, parent := p.title, p.parentPath()
+	return func() tea.Msg {
+		return NavigateMsg{Panel: panel, Path: parent}
+	}
+}
+
+// open enters the directory under the cursor. On anything else it shows the
+// file's details, if showInfo is set.
+func (p Panel) open(showInfo bool) tea.Cmd {
+	item, ok := p.list.SelectedItem().(fileItem)
+	switch {
+	case ok && item.file.IsDir():
+		panel, child := p.title, p.childPath(item.file.Name)
+		return func() tea.Msg {
+			return NavigateMsg{Panel: panel, Path: child}
+		}
+	case ok && showInfo:
+		return func() tea.Msg {
+			return showFileInfoMsg{File: item.file}
+		}
+	}
+	return nil
+}
+
 // Filtering reports whether the list is actively capturing filter query
 // input (the user is typing after "/"). While true, callers must let keys
 // reach the list unintercepted -- otherwise a query character that
@@ -624,30 +680,14 @@ func (p Panel) Update(msg tea.Msg) (Panel, tea.Cmd) {
 				return p, nil
 
 			case key.Matches(msg, keyOpen):
-				item, ok := p.list.SelectedItem().(fileItem)
-				if ok && item.file.IsDir() {
-					panel, child := p.title, p.childPath(item.file.Name)
-					return p, func() tea.Msg {
-						return NavigateMsg{Panel: panel, Path: child}
-					}
-				}
 				// keyOpen binds both "enter" and "l" so h/l never falls through
 				// to the list's own pagination (see TestHAndLDoNotTriggerListPagination);
 				// only the literal Enter key shows file info on a non-directory,
 				// "l" stays a no-op here (#71).
-				if ok && msg.String() == "enter" {
-					file := item.file
-					return p, func() tea.Msg {
-						return showFileInfoMsg{File: file}
-					}
-				}
-				return p, nil
+				return p, p.open(msg.String() == "enter")
 
 			case key.Matches(msg, keyUp):
-				panel, parent := p.title, p.parentPath()
-				return p, func() tea.Msg {
-					return NavigateMsg{Panel: panel, Path: parent}
-				}
+				return p, p.goUp()
 
 			case key.Matches(msg, keyRefresh):
 				panel, path := p.title, p.path
@@ -783,7 +823,13 @@ func (p Panel) View(width, height int, active bool, diff diffMarks) string {
 		pathLine = pathStyle.Render(path) + strings.Repeat(" ", gap) + sortStyle.Render(indicator)
 	}
 
-	body := pathLine + "\n" + p.list.View()
+	listView := p.list.View()
+	// The list's first line is blank unless a filter is being typed into it.
+	if p.hasParent() && !p.Filtering() {
+		_, rest, _ := strings.Cut(listView, "\n")
+		listView = "  " + lipgloss.NewStyle().Foreground(colorDirectory).Render("..") + "\n" + rest
+	}
+	body := pathLine + "\n" + listView
 
 	return borderWithTitle(body, p.title, width, height, borderColor)
 }

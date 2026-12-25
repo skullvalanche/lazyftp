@@ -1,0 +1,141 @@
+package ui
+
+import (
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+)
+
+const (
+	doubleClickWithin = 500 * time.Millisecond
+	wheelRows         = 3
+)
+
+// rowClick is the last left click on a file row, kept to recognise a second one.
+type rowClick struct {
+	panel focus
+	path  string
+	name  string
+	at    time.Time
+}
+
+// dialogOpen reports whether something drawn over the panes owns the input.
+func (a App) dialogOpen() bool {
+	return a.quit != nil || a.pending != nil || a.hostKey != nil || len(a.conflicts) > 0 ||
+		a.helpOpen || a.fileInfoOpen || a.cancelling != nil || a.enqueueing != nil
+}
+
+// paneAt is the pane drawn at a screen position, and the line its top border is
+// on. It mirrors the layout in render.
+func (a App) paneAt(x, y int) (pane focus, top int, ok bool) {
+	statusH, panelH, bottomH := a.heights()
+	left := x < a.panelWidth()
+	bottom := statusH + panelH
+	switch {
+	case y < statusH:
+		return 0, 0, false
+	case y < bottom:
+		// The narrow layout draws only one file panel.
+		if a.narrow() && a.focus == focusRemote || !a.narrow() && !left {
+			return focusRemote, statusH, true
+		}
+		return focusLocal, statusH, true
+	case a.narrow():
+		if y < bottom+a.bottomPanelHeight(bottomH) {
+			return focusProcesses, bottom, true
+		}
+		return focusLog, bottom, true
+	case left:
+		return focusProcesses, bottom, true
+	}
+	return focusLog, bottom, true
+}
+
+func (a *App) filePanel(pane focus) *Panel {
+	switch pane {
+	case focusLocal:
+		return &a.local
+	case focusRemote:
+		return &a.remote
+	}
+	return nil
+}
+
+func (a App) handleClick(m tea.Mouse) (tea.Model, tea.Cmd) {
+	if m.Button != tea.MouseLeft || a.dialogOpen() {
+		return a, nil
+	}
+	// The connection dialog is a floating overlay: a click inside it picks the
+	// field under the pointer; the dialog itself keeps the focus anywhere else.
+	if a.focus == focusConnectionBar {
+		if a.connBar.mode == modeForm {
+			a.connBar = a.connBar.focusFieldAt(m.X, m.Y, a.width, a.height)
+		}
+		return a, nil
+	}
+	pane, top, ok := a.paneAt(m.X, m.Y)
+	if !ok {
+		return a, nil
+	}
+	a.focus = pane
+
+	last := a.lastClick
+	a.lastClick = rowClick{}
+	p := a.filePanel(pane)
+	if p == nil || p.prompting() || a.tooSmall() {
+		return a, nil
+	}
+	index, parent, ok := p.rowAt(m.Y - top)
+	if !ok {
+		return a, nil
+	}
+	name := ".."
+	if !parent {
+		p.list.Select(index)
+		item, isFile := p.list.SelectedItem().(fileItem)
+		if !isFile {
+			return a, nil
+		}
+		name = item.file.Name
+	}
+
+	now := time.Now()
+	if last.panel != pane || last.path != p.path || last.name != name || now.Sub(last.at) > doubleClickWithin {
+		a.lastClick = rowClick{panel: pane, path: p.path, name: name, at: now}
+		return a, nil
+	}
+	if parent {
+		return a, p.goUp()
+	}
+	return a, p.open(true)
+}
+
+// handleWheel scrolls the pane under the pointer, leaving the focus where it is.
+func (a App) handleWheel(msg tea.MouseWheelMsg) (tea.Model, tea.Cmd) {
+	if a.dialogOpen() || a.focus == focusConnectionBar || a.tooSmall() {
+		return a, nil
+	}
+	delta := 0
+	switch msg.Button {
+	case tea.MouseWheelUp:
+		delta = -wheelRows
+	case tea.MouseWheelDown:
+		delta = wheelRows
+	}
+	pane, _, ok := a.paneAt(msg.X, msg.Y)
+	if !ok || delta == 0 {
+		return a, nil
+	}
+	var cmd tea.Cmd
+	switch pane {
+	case focusLog:
+		a.log, cmd = a.log.UpdateFocused(msg)
+	case focusProcesses:
+		a.processes, cmd = a.processes.UpdateFocused(msg)
+	default:
+		if p := a.filePanel(pane); !p.prompting() {
+			*p = p.moveCursor(delta)
+		}
+	}
+	return a, cmd
+}

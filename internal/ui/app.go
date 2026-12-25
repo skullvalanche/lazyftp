@@ -57,6 +57,8 @@ type App struct {
 
 	hostKey *hostKeyPromptMsg
 
+	lastClick rowClick
+
 	cfg     config.Config
 	cfgPath string
 
@@ -386,52 +388,10 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return a, tea.Batch(tea.RequestBackgroundColor, themePollTick())
 
 	case tea.MouseClickMsg:
-		// Only a left click is a "click" for focus purposes; other buttons
-		// (right-click, middle-click) are left alone.
-		if msg.Mouse().Button != tea.MouseLeft {
-			return a, nil
-		}
-		// Ignore clicks while a modal dialog owns the keyboard.
-		if a.quit != nil || a.pending != nil || a.hostKey != nil || len(a.conflicts) > 0 || a.helpOpen || a.fileInfoOpen || a.cancelling != nil || a.enqueueing != nil {
-			return a, nil
-		}
-		// The connection dialog is a floating overlay: a click inside it
-		// picks the field under the pointer; the dialog itself keeps the
-		// focus anywhere else.
-		if a.focus == focusConnectionBar {
-			if a.connBar.mode == modeForm {
-				a.connBar = a.connBar.focusFieldAt(msg.Mouse().X, msg.Mouse().Y, a.width, a.height)
-			}
-			return a, nil
-		}
-		// Clicking a pane or field makes it active.
-		_, panelH, bottomH := a.heights()
-		topH := 1 + panelH
-		if msg.Mouse().Y < topH {
-			// File panels area: Local / Remote.
-			if a.narrow() {
-				a.focus = focusLocal
-			} else if msg.Mouse().X < a.panelWidth() {
-				a.focus = focusLocal
-			} else {
-				a.focus = focusRemote
-			}
-		} else {
-			// Bottom panels area: Processes / Log.
-			if a.narrow() {
-				// Stacked vertically: Processes on top half, Log on bottom.
-				if msg.Mouse().Y < topH+bottomH/2 {
-					a.focus = focusProcesses
-				} else {
-					a.focus = focusLog
-				}
-			} else if msg.Mouse().X < a.panelWidth() {
-				a.focus = focusProcesses
-			} else {
-				a.focus = focusLog
-			}
-		}
-		return a, nil
+		return a.handleClick(msg.Mouse())
+
+	case tea.MouseWheelMsg:
+		return a.handleWheel(msg)
 
 	case tea.KeyPressMsg:
 		// Ctrl+C must always quit cleanly, from every focus state -- unlike

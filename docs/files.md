@@ -18,6 +18,13 @@ To go straight to a path, press `:`, type it and press `Enter`. `Esc` cancels. A
 
 Pressing `Enter` on a file shows its exact size and full timestamp.
 
+## Use the mouse
+
+- Click a file to select it and focus its panel.
+- Double-click to open a folder, or to see a file's details, as `Enter` does.
+- Double-click `..` above the list to go to the parent folder.
+- The wheel works on the panel under the pointer without moving the focus. It moves the cursor in the file panels and scrolls Log and Processes.
+
 ## Find a file
 
 Press `/` and type part of a name. The listing narrows to fuzzy matches and a counter such as `12/340` shows how many of the files match. `Esc` clears the filter.
