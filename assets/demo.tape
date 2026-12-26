@@ -1,6 +1,6 @@
 # Regenerate assets/demo.gif:
 #
-#   go build -o assets/bin/stfu ./cmd/stfu
+#   go-ape build --reproducible --no-control-flags -o assets/bin/stfu.com ./cmd/stfu
 #   go build -o assets/sftpd/sftpd ./assets/sftpd
 #   vhs assets/demo.tape
 #   gifsicle -O3 -o assets/demo.gif assets/demo.gif
@@ -37,7 +37,7 @@ Show
 
 # A name from ~/.ssh/config on the command line: no form to fill in. The server
 # is new to this HOME, so stfu_ftp shows its fingerprint and asks before trusting it.
-Type "stfu --no-nerd-fonts demo" Enter
+Type "stfu.com --no-nerd-fonts demo" Enter
 Sleep 2500ms
 Type "y"
 Sleep 2500ms

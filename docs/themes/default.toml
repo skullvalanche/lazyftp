@@ -12,7 +12,7 @@
 #                         # the app draws none of its own. Terminals that ignore the request
 #                         # keep theirs, and NO_COLOR disables it.
 primary      = "#D4D4D4"  # default text
-emphasis     = "#F5F5F0"  # footer key hints, the "connected" detail
+emphasis     = "#F5F5F0"  # labels and descriptions in dialogs, the "connected" detail
 muted        = "#8A8F9B"  # secondary text: dates, paths, placeholders
 border       = "#7A7F8C"  # inactive borders and separators
 accent       = "#5DCAA5"  # focus, cursor, active border
@@ -20,7 +20,7 @@ success      = "#97C459"
 error        = "#E8615F"
 directory    = "#85B7EB"
 marked       = "#EFB050"  # marked files
-bar_bg       = "#282828"  # status line and footer background
+bar_bg       = "#282828"  # menu bar and status bar background
 diff_only    = "#E28560"  # --highlight-diff: present on one side only
 size_differs = "#E080A0"  # --highlight-diff: same name, different size
 

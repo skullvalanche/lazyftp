@@ -10,8 +10,7 @@ same patch.
 Issues labelled [`good first issue`](https://github.com/skullvalanche/stfu_ftp/labels/good%20first%20issue)
 are self-contained and don't need any prior knowledge of the codebase.
 
-[ROADMAP.md](../ROADMAP.md) says what each release is for and why the issues are ordered the way
-they are. If what you have in mind isn't there, open an issue before writing code.
+If what you have in mind isn't already an issue, open one before writing code.
 
 [architecture.md](../docs/architecture.md) is the map of the codebase: where things live, how a
 keystroke becomes a transfer, and the rules that are easy to break. Its first two sections are
@@ -21,14 +20,8 @@ enough for most changes.
 
 ## Branches
 
-Work lands on `develop`. Branch from it and target it with your pull request. `main` only moves
-when a release is tagged, by fast-forward, so the history stays a straight line. A release that is
-still far off, such as v0.5.0, is built on a `features/` branch until it is ready to join
-`develop`; if you are not sure where a change belongs, ask in the issue.
-
-Pull requests are merged with "Rebase and merge". A squash would flatten your commits and a merge
-commit would break the line, so merge commits are switched off in the repository. Keep one logical
-change per commit.
+`main` holds the latest release and only moves when a new one is cut. Work on a branch created
+from `main` and open a pull request against `main`. Keep one logical change per commit.
 
 ## Before opening a pull request
 

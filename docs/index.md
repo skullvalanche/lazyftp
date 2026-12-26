@@ -15,7 +15,7 @@ This takes about five minutes. You need the `stfu` binary installed (see [Gettin
 7. To download, press `Tab` to move to the Remote panel, put the cursor on a file and press `t`. It lands in the folder the Local panel shows.
 8. Press `q` to quit. If transfers are still running, stfu_ftp asks first.
 
-If a file with the same name already exists at the destination, stfu_ftp asks before it replaces anything. Press `?` at any time for the list of keys.
+If a file with the same name already exists at the destination, stfu_ftp asks before it replaces anything. Press `?` at any time for the list of keys. You can do all of the same steps with the mouse — click panes and buttons, double-click to open a folder, or drag the dividers to resize the panes — and the `F10` menu at the top lists every action with its key; see [Working with files](files.md#use-the-mouse).
 
 ## Guides and reference
 

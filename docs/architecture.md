@@ -17,12 +17,12 @@ and the theme name), `history.toml`, `pending.toml`, the themes directory, and t
 Passwords are never among it; they live in the operating system keyring. Everything else lives in
 memory for as long as it runs.
 
-Eight packages, all under `internal/` because none of them is meant to be imported by anything
-else:
+The entry point is `cmd/stfu/main.go`. Everything else is in eight packages under `internal/`,
+because none of them is meant to be imported by anything else:
 
 | Package | Holds | Depends on |
 |---|---|---|
-| `ui` | The screen and every keystroke. The `App` model, the panels, the connection bar | `client`, `transfer`, `model`, `shared`, `config`, `theme` |
+| `ui` | The screen, keys and mouse. The `App` model, the panels, the menus and dialogs | `client`, `transfer`, `model`, `shared`, `config`, `theme` |
 | `client` | Reaching servers. The `Client` interface and its FTP/FTPS and SFTP implementations | `model`, `shared` |
 | `transfer` | Running uploads and downloads in the background, reporting progress | `client`, `model`, `shared` |
 | `config` | Everything persisted between runs: `config.toml`, the history, themes by name, the keyring | `theme` |
@@ -54,18 +54,28 @@ If something belongs to one package, it goes in that package.
 
 ### Where things are
 
-`main.go` parses the flags and the destination, loads the configuration, the history, the
+`cmd/stfu/main.go` parses the flags and the destination, loads the configuration, the history, the
 `~/.ssh/config` servers and the theme, opens the log file if asked, and starts the program. It
 only wires those together; the parsing of a destination lives in `config.ParseTarget`.
 
 Inside `ui`, `app.go` is the largest file in the project and the one to read first: it holds the
 model, the message dispatch, the layout arithmetic and the handlers. `panel.go` is the file
-browser used for both sides. `connectionbar.go` is the form at the top. `processes.go` and
-`log.go` are the two bottom panels. `canceldialog.go` is the list `c` opens, which reads
-`Manager.Jobs` and cancels through `Manager.Cancel`. `conflictdialog.go` holds the two questions
-about files that already exist: the one asked before a batch is queued, and the one a running job
-asks. `quitdialog.go` asks before quitting with transfers in flight. `helpers.go` draws the
-borders everything else sits inside.
+browser used for both sides. `connectionbar.go` is the connection dialog: the form, and the
+Favorites, Recent, Save and Replace views it opens. `processes.go` and `log.go` are the two bottom
+panels. `canceldialog.go` is the list `c` opens, which reads `Manager.Jobs` and cancels through
+`Manager.Cancel`. `conflictdialog.go` holds the two questions about files that already exist: the
+one asked before a batch is queued, and the one a running job asks. `quitdialog.go` asks before
+quitting with transfers in flight. `prompts.go` holds the delete, new folder, rename, permissions
+and go-to-path dialogs. `helpers.go` draws the borders everything else sits inside.
+
+The fork's additions sit beside those. `menu.go` builds and runs the menu bar's dropdowns
+(File, Selection, Transfer, View, Help); `buttons.go` draws the clickable buttons every dialog
+uses (the filled chips) and finds which one a click lands on; `statusbar.go` draws the menu bar
+and the bottom status line; `helpscreen.go` renders the `?` reference. `mouse.go` turns clicks
+and wheel events into actions — selecting rows, double-clicks, the sort label on the path line,
+the wheel on the pane under the pointer. `drag.go` handles dragging the pane dividers: the widths
+of the top and bottom halves are stored separately, in `App.split`. `drag_test.go` covers the
+divider floors.
 
 `q` and `Ctrl+C` both go through `App.askToQuit`: with `Manager.Active()` at zero it quits at once,
 and otherwise it opens the quit dialog. Confirming runs `Manager.Stop` in a command, never in
@@ -212,7 +222,7 @@ as it happens. The spinner is not only decoration.
 
 **`program` is a function, not a `*tea.Program`.** `App` needs the program to push messages from
 transfer goroutines, but the program is built from the model, so neither exists before the other.
-`main.go` closes over a variable that is filled in immediately afterwards:
+``cmd/stfu/main.go` closes over a variable that is filled in immediately afterwards:
 
 ```go
 var p *tea.Program

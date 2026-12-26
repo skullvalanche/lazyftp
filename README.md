@@ -2,6 +2,10 @@
 
 stfu_ftp is a dual-pane terminal client for FTP, FTPS and SFTP: your local files on the left, the server on the right, and a transfer queue with a log below. It is a fork of [lazyftp](https://github.com/MawCeron/lazyftp) by Mauricio Cerón, reworked into a mouse-friendly TUI with a menu bar — see [Credits and license](#credits-and-license).
 
+![stfu_ftp connecting over SFTP, uploading three large files and cancelling one from the dialog](assets/demo.gif)
+
+<sub>Recorded with <a href="https://github.com/charmbracelet/vhs">VHS</a>; the tape is <a href="assets/demo.tape">assets/demo.tape</a>.</sub>
+
 ## What it does
 
 - **Local and Remote panes** side by side, with Processes and Log underneath. SFTP is the default protocol; FTP and FTPS are there too.

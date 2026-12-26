@@ -39,4 +39,4 @@ A theme that fails to load is explained on the console, and stfu_ftp starts with
 
 ## Report a problem
 
-Open an issue at [github.com/skullvalanche/stfu_ftp/issues](https://github.com/skullvalanche/stfu_ftp/issues) with the log file from the command above and the version from `stfu_ftp --version`.
+Open an issue at [github.com/skullvalanche/stfu_ftp/issues](https://github.com/skullvalanche/stfu_ftp/issues) with the log file from the command above and the version from `stfu --version`.

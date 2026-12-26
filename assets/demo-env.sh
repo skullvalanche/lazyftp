@@ -13,7 +13,7 @@
 #   - the first connection dropped after DEMO_DROP_FIRST, if that is set, to
 #     show a session that was cut being reopened.
 #
-# stfu is taken from assets/bin. SFTPD_PID is left set, and a watcher stops
+# stfu.com is taken from assets/bin. SFTPD_PID is left set, and a watcher stops
 # the server when this shell ends: VHS closes the session as soon as the last
 # command is sent, too soon for the tape to stop it itself.
 
